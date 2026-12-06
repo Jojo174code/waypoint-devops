@@ -3,8 +3,16 @@ from datetime import date
 import pytest
 
 from pm_agent.models import Member, Project, Task
-from pm_agent.resources import (ResourceError, _find_slot, assign, level, peak_load,
-                                skill_score, weekly_utilization, workload_markdown)
+from pm_agent.resources import (
+    ResourceError,
+    _find_slot,
+    assign,
+    level,
+    peak_load,
+    skill_score,
+    weekly_utilization,
+    workload_markdown,
+)
 from pm_agent.scheduling import schedule_project
 from pm_agent.tracking import update_task
 

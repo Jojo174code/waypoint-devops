@@ -6,8 +6,16 @@ from pm_agent import llm, reporting
 from pm_agent.models import Charter, Milestone, Project, RiskStatus, Task
 from pm_agent.reporting import StatusNarrative, gather, grounding_issues, previous_snapshot
 from pm_agent.resources import level
-from pm_agent.risks import (Mitigation, RiskAssessment, RiskDraft, assess, check_assessment,
-                            detect, register_markdown, update_register)
+from pm_agent.risks import (
+    Mitigation,
+    RiskAssessment,
+    RiskDraft,
+    assess,
+    check_assessment,
+    detect,
+    register_markdown,
+    update_register,
+)
 from pm_agent.scheduling import set_baseline
 from pm_agent.store import Store
 from pm_agent.tracking import summarize, update_task
@@ -135,7 +143,6 @@ def test_full_report_with_fake_llm(monkeypatch, project_input, tmp_path):
     calls = []
 
     def fake_structured_with_issues(messages, schema, check, **kw):
-        facts_text = messages[-1]["content"]
         n = StatusNarrative(executive_summary="Bad number 99%.", accomplishments=["a"],
                             issues=["i"], decisions_needed=[], next_steps=["n"])
         calls.append(check(n))

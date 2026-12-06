@@ -21,8 +21,16 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from .models import Member, Project, Task, TaskStatus
-from .scheduling import (EPS, ScheduleError, WorkCalendar, compute_times, cpm, durations,
-                         progress_pins, schedule_project)
+from .scheduling import (
+    EPS,
+    ScheduleError,
+    WorkCalendar,
+    compute_times,
+    cpm,
+    durations,
+    progress_pins,
+    schedule_project,
+)
 
 
 class ResourceError(ValueError):
