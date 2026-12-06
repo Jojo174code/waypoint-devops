@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: waypoint
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: waypoint
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres-service.yaml
+  - postgres-statefulset.yaml
+  - app-service.yaml
+  - app-deployment.yaml
+  - networkpolicy.yaml
+
+# secrets.env and ai.env are gitignored; `make secrets` creates them from the
+# .example files. Each generated name carries a content hash, so editing a file
+# and re-applying rolls only the pods that use it: the AI key has its own
+# Secret so changing it never restarts Postgres.
+secretGenerator:
+  - name: waypoint-secrets
+    envs:
+      - secrets.env
+  - name: waypoint-ai
+    envs:
+      - ai.env
+
+images:
+  - name: ghcr.io/jojo174code/waypoint-devops
+    newTag: "0.1.0"
