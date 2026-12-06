@@ -300,10 +300,10 @@ def ui(port: int = typer.Option(None, help="Port (default: first free from 8501)
 
 
 def _write_charts(project, path: str) -> None:
+    import html as _html
+
     from .gantt import plotly_figure
     from .resources import utilization_figure
-
-    import html as _html
 
     with open(path, "w") as f:
         f.write(f"<!doctype html><html><head><meta charset='utf-8'>"

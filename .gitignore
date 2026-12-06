@@ -10,3 +10,5 @@ web/node_modules/
 web/dist/
 web/*.tsbuildinfo
 evals/results/smoke/
+k8s/secrets.env
+k8s/ai.env

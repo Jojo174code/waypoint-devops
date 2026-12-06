@@ -24,7 +24,6 @@ from .resources import member_load
 from .scheduling import EPS
 from .tracking import ProgressSummary, summarize
 
-
 # ---------- rule-based detection ----------
 
 @dataclass
