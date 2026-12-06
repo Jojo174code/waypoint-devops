@@ -1,0 +1,12 @@
+# Non-secret settings. The DB password is not in the URL: libpq reads
+# PGPASSWORD, which the Deployment takes from the generated Secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: waypoint-config
+data:
+  DATABASE_URL: postgresql://waypoint@postgres:5432/waypoint
+  POSTGRES_USER: waypoint
+  POSTGRES_DB: waypoint
+  PM_DATA_DIR: /var/lib/waypoint
+  PM_SEED_DEMO: "1"

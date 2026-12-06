@@ -1,0 +1,34 @@
+# Jobs and assistant sessions live in each pod's memory, so both Services pin
+# a client to one pod (ClientIP affinity).
+apiVersion: v1
+kind: Service
+metadata:
+  name: waypoint
+  labels:
+    app: waypoint
+spec:
+  type: ClusterIP
+  selector:
+    app: waypoint
+  sessionAffinity: ClientIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: waypoint-nodeport
+  labels:
+    app: waypoint
+spec:
+  type: NodePort
+  selector:
+    app: waypoint
+  sessionAffinity: ClientIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080

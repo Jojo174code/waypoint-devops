@@ -1,0 +1,23 @@
+# Only the app may reach Postgres. Selecting the postgres pod with an Ingress
+# policy denies all other ingress to it by default; the single rule then allows
+# TCP 5432 from pods labelled app=waypoint in this namespace.
+# Note: kind's default CNI (kindnet) may not enforce NetworkPolicy; the policy
+# takes effect on clusters whose CNI supports it (Calico, Cilium, ...).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-allow-app
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: waypoint
+      ports:
+        - protocol: TCP
+          port: 5432
