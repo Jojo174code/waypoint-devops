@@ -27,7 +27,7 @@ COPY src/ ./src/
 RUN uv sync --locked --no-dev
 
 # ---- 4. runtime: no node, npm, uv or build cache
-FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS runtime
+FROM python:3.12.0-slim@sha256:19a6235339a74eca01227b03629f63b6f5020abc21142436eced6ec3a9839a76 AS runtime
 RUN groupadd --system --gid 10001 waypoint \
     && useradd --system --uid 10001 --gid waypoint --no-create-home \
        --home-dir /nonexistent --shell /usr/sbin/nologin waypoint
