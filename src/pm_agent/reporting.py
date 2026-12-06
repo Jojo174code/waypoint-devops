@@ -22,7 +22,6 @@ from .scheduling import WorkCalendar
 from .store import Store
 from .tracking import ProgressSummary, summarize
 
-
 # ---------- facts ----------
 
 @dataclass
@@ -71,7 +70,9 @@ class ReportFacts:
             lines.append(f"{title} ({len(ts)}):")
             lines.extend(f"  - {fmt(t)}" for t in ts) if ts else lines.append("  - none")
 
-        who = lambda t: f" [{t.assignee}]" if t.assignee else ""
+        def who(t: Task) -> str:
+            return f" [{t.assignee}]" if t.assignee else ""
+
         tasks("Completed since previous report", self.completed,
               lambda t: f"{t.id} {t.name}{who(t)}, finished {t.actual_finish}"
               + (f" (baseline {t.baseline_finish})" if t.baseline_finish else ""))

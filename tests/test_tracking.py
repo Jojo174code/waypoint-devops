@@ -4,8 +4,16 @@ import pytest
 
 from pm_agent.models import Charter, Milestone, Project, Task, TaskStatus, WBSNode
 from pm_agent.scheduling import WorkCalendar, schedule_project, set_baseline
-from pm_agent.tracking import (TrackingError, earned_value, milestone_status, planned_percent,
-                               progress_markdown, rollup, summarize, update_task)
+from pm_agent.tracking import (
+    TrackingError,
+    earned_value,
+    milestone_status,
+    planned_percent,
+    progress_markdown,
+    rollup,
+    summarize,
+    update_task,
+)
 
 # Project starts Tue 2026-12-01.
 #   1.1 (3) -> 1.2 (2) ----\

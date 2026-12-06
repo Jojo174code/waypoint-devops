@@ -110,7 +110,10 @@ class AgentSession:
                     note: str | None = None) -> str:
         from .tracking import update_task
         p = self._load()
-        d = lambda v: date.fromisoformat(v) if v else None
+
+        def d(v: str | None) -> date | None:
+            return date.fromisoformat(v) if v else None
+
         warnings = update_task(p, task_id, as_of=self.as_of, percent=percent, status=status,
                                actual_start=d(actual_start), actual_finish=d(actual_finish),
                                note=note)
