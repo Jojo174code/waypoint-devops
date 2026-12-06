@@ -6,9 +6,12 @@ Run: uv run pm-agent ui   (serves the API and the built frontend)
 
 from __future__ import annotations
 
+import logging
 import threading
+import unicodedata
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -23,7 +26,62 @@ from .config import get_settings
 from .models import Project, ProjectInput, RiskStatus, TaskStatus
 from .store import Store
 
-app = FastAPI(title="PM-Agent API")
+log = logging.getLogger(__name__)
+_seeded = False  # demo project inserted (or already present) in this process
+
+
+def _ensure_seeded() -> None:
+    """Insert the Campus Events demo when PM_SEED_DEMO=1 and the database has no
+    projects yet, so a deleted demo is not re-inserted on restart. Safe across
+    replicas: insert_if_empty never duplicates the project."""
+    global _seeded
+    s = get_settings()
+    if _seeded or not s.seed_demo:
+        return
+    try:
+        project = Project.model_validate_json(s.seed_file.read_text())
+    except (OSError, ValueError):
+        # The seed file holds no secrets, so log the full error.
+        log.warning("demo seed file %s unusable", s.seed_file, exc_info=True)
+        raise
+    if Store().insert_if_empty(project):
+        log.info("seeded demo project %s", project.id)
+    _seeded = True
+
+
+def _configure_logging() -> None:
+    """uvicorn only configures its own loggers; without this, pm_agent INFO
+    lines (such as the seed message) never reach kubectl logs."""
+    pkg = logging.getLogger("pm_agent")
+    if not pkg.handlers:
+        h = logging.StreamHandler()
+        h.setFormatter(logging.Formatter("%(levelname)s:     %(name)s %(message)s"))
+        pkg.addHandler(h)
+        pkg.setLevel(logging.INFO)
+        pkg.propagate = False
+
+
+_CONTROL = {"Cc", "Cf", "Zl", "Zp"}
+
+
+def _clip(text: str, limit: int = 300) -> str:
+    """External text made safe for one log line: control/format chars blanked, capped."""
+    clean = "".join(c if unicodedata.category(c) not in _CONTROL else " " for c in text)
+    return clean if len(clean) <= limit else clean[:limit] + "..."
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI):
+    _configure_logging()
+    # The DB may not be up yet: log and carry on; /ready retries the seed.
+    try:
+        _ensure_seeded()
+    except Exception as e:
+        log.warning("demo seed deferred: %s", type(e).__name__)
+    yield
+
+
+app = FastAPI(title="PM-Agent API", lifespan=_lifespan)
 
 _EMOJI = __import__("re").compile(
     "[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\u2B50\u2B55\uFE0F\u200D]")
@@ -50,6 +108,39 @@ async def _not_found(_: Request, e: KeyError):
 @app.exception_handler(ValueError)
 async def _bad_request(_: Request, e: ValueError):
     return JSONResponse({"detail": str(e)}, status_code=400)
+
+
+@app.exception_handler(llm.MissingAPIKey)
+async def _no_api_key(_: Request, e: llm.MissingAPIKey):
+    return JSONResponse({"detail": str(e)}, status_code=503)
+
+
+@app.exception_handler(llm.LLMError)
+async def _llm_failed(_: Request, e: llm.LLMError):
+    # The provider's message can echo request details: keep it in the server log.
+    log.warning("AI provider request failed: %s", _clip(str(e)))
+    return JSONResponse({"detail": "AI provider request failed"}, status_code=502)
+
+
+# ---------------------------------------------------------------- probes
+
+@app.get("/healthz", include_in_schema=False)
+def healthz() -> dict[str, str]:
+    """Liveness: the process answers. No I/O, so a DB outage never restarts pods."""
+    return {"status": "ok"}
+
+
+@app.get("/ready", include_in_schema=False)
+def ready():
+    """Readiness: the DB answers (and the demo seed, if enabled, is in place).
+    The error is logged by type only and never returned: it may name the DSN."""
+    try:
+        Store().ping()
+        _ensure_seeded()
+    except Exception as e:
+        log.warning("not ready: %s", type(e).__name__)
+        return JSONResponse({"status": "unavailable"}, status_code=503)
+    return {"status": "ok"}
 
 
 # ---------------------------------------------------------------- views
@@ -365,13 +456,22 @@ def chat(pid: str, body: ChatIn) -> dict[str, Any]:
 # ---------------------------------------------------------------- frontend
 
 DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
+
+
+def spa(path: str):
+    """Serve a built file, or index.html for client-side routes. The resolved
+    path must stay inside DIST: the decoded path may contain '..'."""
+    root = DIST.resolve()
+    try:
+        f = (root / path).resolve()
+    except (ValueError, OSError):  # e.g. an embedded NUL byte from %00
+        f = None
+    if path and f is not None and f.is_file() and f.is_relative_to(root):
+        return FileResponse(f)
+    # index.html must not be cached, or browsers keep loading an old build
+    return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
+
+
 if DIST.exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
-
-    @app.get("/{path:path}", include_in_schema=False)
-    def spa(path: str):
-        f = DIST / path
-        if path and f.is_file():
-            return FileResponse(f)
-        # index.html must not be cached, or browsers keep loading an old build
-        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
+    app.get("/{path:path}", include_in_schema=False)(spa)
