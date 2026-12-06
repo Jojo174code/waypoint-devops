@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: waypoint
+  labels:
+    app: waypoint
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: waypoint
+  template:
+    metadata:
+      labels:
+        app: waypoint
+    spec:
+      automountServiceAccountToken: false
+      # Covers the 5 s preStop sleep plus uvicorn's own graceful shutdown.
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: waypoint
+          image: ghcr.io/jojo174code/waypoint-devops # tag: kustomization.yaml images
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: waypoint-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: waypoint-secrets
+                  key: POSTGRES_PASSWORD
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: waypoint-ai
+                  key: OPENROUTER_API_KEY
+                  optional: true
+          # Keep serving while the endpoint removal reaches every node, so
+          # new requests are not sent to a pod that has stopped listening.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          # Liveness never touches the DB, so a Postgres outage marks pods
+          # not-ready instead of restarting them.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 160Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: data
+              mountPath: /var/lib/waypoint
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: data
+          emptyDir:
+            sizeLimit: 256Mi
