@@ -1,0 +1,3535 @@
+{
+ "id": "afca6e81",
+ "input": {
+  "name": "Campus Events App (simulated)",
+  "description": "A mobile app (iOS and Android) for university students to discover campus events, RSVP, get reminders, and check in with a QR code. Student organizations post events through a web dashboard. Requires university SSO login, push notifications, and an admin moderation queue. Backend is a REST API with a PostgreSQL database hosted on AWS.",
+  "budget": 60000.0,
+  "start_date": "2027-01-11",
+  "end_date": "2027-04-30",
+  "team": [
+   {
+    "name": "Ana",
+    "role": "Backend developer",
+    "skills": [
+     "python",
+     "postgresql",
+     "aws"
+    ],
+    "hours_per_week": 40.0
+   },
+   {
+    "name": "Ben",
+    "role": "Mobile developer",
+    "skills": [
+     "react-native",
+     "typescript"
+    ],
+    "hours_per_week": 40.0
+   },
+   {
+    "name": "Chloe",
+    "role": "Full-stack developer",
+    "skills": [
+     "typescript",
+     "react",
+     "python"
+    ],
+    "hours_per_week": 30.0
+   },
+   {
+    "name": "Dev",
+    "role": "QA / designer",
+    "skills": [
+     "testing",
+     "ui-design"
+    ],
+    "hours_per_week": 20.0
+   }
+  ],
+  "holidays": []
+ },
+ "charter": {
+  "purpose": "Deliver a cross-platform (iOS and Android) Campus Events App, with a web dashboard for student organizations and an admin moderation queue, so that university students can discover events, RSVP, receive reminders and check in by QR code. The project runs from 2027-01-11 to 2027-04-30 within a $60,000 budget and is backed by a REST API and PostgreSQL database on AWS.",
+  "objectives": [
+   "Build and release one React Native (TypeScript) mobile app to the Apple App Store and Google Play by 2027-04-28, supporting iOS 16+ and Android 10+.",
+   "Integrate university SSO so that 100% of authenticated users sign in with campus credentials, with no separate password store, by the 2027-02-12 milestone on staging.",
+   "Deliver the organizer web dashboard so that a student organization can create, edit and cancel an event and see its RSVP list, with every new event passing through the moderation queue before it is published, by 2027-03-26.",
+   "Implement RSVP, reminder push notifications (24 h and 1 h before the event) and QR check-in, with 95% of push notifications delivered within 60 seconds of their scheduled time in test.",
+   "Reach at least 80% automated unit/API test coverage on backend business logic, and close all critical and high-severity defects before launch.",
+   "Run the production system with p95 API response time under 500 ms at 500 concurrent users, verified by a load test before 2027-04-23."
+  ],
+  "success_criteria": [
+   "Production release of the mobile app is live in both app stores by 2027-04-28, with store approval obtained.",
+   "All 100% of Must-have user stories in the agreed backlog pass UAT with the client sponsor by 2027-04-16.",
+   "Zero open critical or high-severity defects at launch, and no more than 5 open low/medium defects, each documented with a workaround.",
+   "Load test shows p95 API latency < 500 ms at 500 concurrent users with an error rate < 1%.",
+   "QR check-in works end to end in 20 of 20 scripted test attempts on a mix of at least 4 physical iOS and Android devices.",
+   "Total spend at close is at or below $60,000, and the project finishes on or before 2027-04-30.",
+   "Admin and organizer documentation and a handover session are delivered and signed off by 2027-04-30."
+  ],
+  "stakeholders": [
+   "Project Sponsor / Client: University Student Affairs office (funds the project, approves scope changes and accepts deliverables)",
+   "Project Manager (plans, tracks, reports status, manages risks and budget)",
+   "Ana, Backend Developer (REST API, PostgreSQL, AWS infrastructure, SSO integration)",
+   "Ben, Mobile Developer (React Native iOS/Android app, push notifications, QR check-in)",
+   "Chloe, Full-stack Developer (organizer web dashboard, admin moderation queue, API support)",
+   "Dev, QA / Designer (UI design, test planning, manual and regression testing, UAT support)",
+   "University IT / Identity team (provides SSO configuration and test accounts)",
+   "Student organization leaders (organizer dashboard users and UAT participants)",
+   "Students (end users of the mobile app)",
+   "Campus moderators / administrators (operate the moderation queue)"
+  ],
+  "milestones": [
+   {
+    "name": "Kickoff and design sign-off",
+    "target_date": "2027-01-22",
+    "description": "Requirements and backlog baselined, UI wireframes and API contract approved by the sponsor, AWS accounts and dev environments set up, SSO test access requested."
+   },
+   {
+    "name": "Backend foundation on staging",
+    "target_date": "2027-02-12",
+    "description": "PostgreSQL schema, core REST API (events, users, RSVPs), SSO login and CI/CD pipeline running on the AWS staging environment."
+   },
+   {
+    "name": "Alpha: core user flows",
+    "target_date": "2027-03-05",
+    "description": "Mobile app event discovery, event detail and RSVP, plus the organizer dashboard for creating and editing events, demoed to the sponsor on staging."
+   },
+   {
+    "name": "Feature complete",
+    "target_date": "2027-03-26",
+    "description": "Push reminders, QR check-in and the admin moderation queue completed and integrated; code freeze for new features and start of full regression testing."
+   },
+   {
+    "name": "UAT complete and store submission",
+    "target_date": "2027-04-16",
+    "description": "UAT with student organizers and moderators finished, critical and high defects fixed, load test passed and builds submitted to the App Store and Google Play."
+   },
+   {
+    "name": "Production launch and handover",
+    "target_date": "2027-04-28",
+    "description": "Production deployment on AWS, apps released in both stores, documentation delivered, handover session held and project closed."
+   }
+  ],
+  "budget_summary": "Total $60,000: Labor $46,000 (about 2,080 planned team hours across four team members over roughly 16 weeks, at a blended rate of about $22/h); AWS infrastructure $4,000 (staging and production environments, RDS PostgreSQL, S3, monitoring, and 2 months of post-launch hosting); Tools and licenses $3,500 (Apple Developer and Google Play accounts, push notification service, Figma, error monitoring, device testing cloud); Contingency reserve $6,500 (about 11%, held by the project manager for risks such as store rejection, SSO delays or rework).",
+  "assumptions": [
+   "University IT will provide SSO (SAML/OIDC) metadata, a test tenant and test accounts by 2027-01-22.",
+   "The client sponsor and student-organization representatives are available for design reviews and UAT, with feedback returned within 3 working days.",
+   "Team availability matches the stated hours (Ana 40 h/week, Ben 40 h/week, Chloe 30 h/week, Dev 20 h/week), with no planned leave beyond public holidays.",
+   "A single React Native codebase can serve both iOS and Android, and Ben has no separate native-module requirements beyond camera access for QR scanning and push notifications.",
+   "Apple and Google store review will take no more than 7 days per submission, and the client will provide the legal text (privacy policy, terms) needed for store listings.",
+   "The app will be English-only and sized for one university, at roughly 500 concurrent users at peak.",
+   "Moderation will be performed by client staff after training, using the admin queue we deliver."
+  ],
+  "constraints": [
+   "Fixed delivery window of 2027-01-11 to 2027-04-30 (80 working days) with the final launch date not movable without sponsor approval.",
+   "Fixed budget of $60,000, including contingency, with no additional funding assumed.",
+   "Team limited to four people with only 20 h/week of QA/design capacity and 30 h/week of full-stack capacity, so QA and design are a bottleneck.",
+   "Authentication must use the university SSO, so the schedule depends on the university IT team's configuration and approvals.",
+   "Backend must be a REST API with PostgreSQL hosted on AWS, and the mobile app must be built with React Native/TypeScript to match team skills.",
+   "Apple App Store and Google Play review policies, including push notification and privacy-related requirements, apply to the release.",
+   "Student data must be handled per university privacy policy and applicable regulations (e.g. FERPA), limiting what data can be collected and stored."
+  ]
+ },
+ "scope": {
+  "in_scope": [
+   "React Native mobile app for iOS and Android: SSO login, event feed with search and category filters, event detail, RSVP and cancel RSVP, and 'My Events' list",
+   "Push notification reminders (24 h and 1 h before RSVP'd events) and notification preferences, using the platform push services",
+   "QR check-in: a unique QR code per RSVP for the student, and an organizer-side scan or check-in function in the web dashboard to mark attendance",
+   "Web dashboard for student organizations: SSO login, organizer role, create/edit/cancel events, view RSVP and check-in lists, and CSV export of attendees",
+   "Admin moderation queue: review, approve, reject (with reason) and unpublish events, and manage organizer accounts",
+   "REST API and PostgreSQL database on AWS (staging and production environments), with CI/CD pipeline, basic monitoring and automated daily backups",
+   "Testing: unit and API tests, manual regression on iOS and Android devices, load test, UAT support, and a basic security review (OWASP top 10 checklist)",
+   "UI/UX design for the mobile app and dashboard in Figma, with documentation and one handover session for client staff",
+   "App Store and Google Play submission support, including store listing assets from provided content"
+  ],
+  "out_of_scope": [
+   "Native Swift/Kotlin development or tablet-optimized and web (browser) versions of the student app",
+   "In-app ticketing, payments, paid event registration or refunds",
+   "Chat, social feed, comments, friend/follow features or photo sharing",
+   "Integration with external calendars (Google/Outlook) and campus systems other than SSO, such as student information systems or existing event calendars; no bulk migration of historical events",
+   "Multi-language support or localization; English only",
+   "Email or SMS notifications; only push notifications are included",
+   "Advanced analytics, reporting dashboards or recommendation engines beyond the CSV export",
+   "Third-party penetration testing or accessibility certification (WCAG audit); only basic accessibility best practices are applied",
+   "Ongoing support, hosting costs after the 2 months included in the budget, content moderation staffing, marketing, and user training beyond the handover session",
+   "Support for operating systems older than iOS 16 or Android 10"
+  ],
+  "deliverables": [
+   "Source code repositories for the mobile app, web dashboard and REST API, with CI/CD configuration",
+   "Mobile app builds published to the Apple App Store and Google Play",
+   "Deployed organizer web dashboard and admin moderation queue on production",
+   "Deployed REST API and PostgreSQL database on AWS (staging and production), with infrastructure documented",
+   "Figma designs and approved wireframes for all screens",
+   "OpenAPI/Swagger documentation of the REST API",
+   "Test plan, test results report, load test report and UAT sign-off record",
+   "User guides for organizers and moderators, plus an operations/runbook for deployment, backup and restore",
+   "Handover session (recorded) and final project closure report"
+  ],
+  "acceptance_criteria": [
+   "Each Must-have user story is demonstrated on the staging environment and passes the client's UAT script, with sign-off from the sponsor.",
+   "A student can sign in with campus SSO credentials, RSVP to an event and receive reminder push notifications at the configured times on both an iPhone and an Android device.",
+   "A QR code generated for an RSVP is successfully scanned and recorded as a check-in in 20 of 20 scripted attempts; a duplicate scan is rejected.",
+   "An event created by an organizer is not visible to students until a moderator approves it, and rejected events show the reason to the organizer.",
+   "The API load test reports p95 response time under 500 ms at 500 concurrent users with an error rate below 1%.",
+   "No open critical or high-severity defects; remaining defects are listed and accepted by the sponsor.",
+   "Automated backend tests pass in CI with at least 80% coverage on business logic, and the OWASP checklist review shows no unresolved high-risk findings.",
+   "Both apps are approved and available in their respective app stores, and the production deployment is verified by a smoke test run with the client.",
+   "All listed documentation is delivered and reviewed, and the handover session is completed."
+  ]
+ },
+ "wbs": [
+  {
+   "id": "1",
+   "name": "Project Management",
+   "description": "Planning, monitoring, sponsor communication and closure for the 80-working-day project.",
+   "children": [
+    {
+     "id": "1.1",
+     "name": "Initiation & Planning",
+     "description": "Kickoff and baseline of plan and backlog.",
+     "children": [
+      {
+       "id": "1.1.1",
+       "name": "Kickoff, backlog baseline and project plan",
+       "description": "Run kickoff with sponsor and University IT, request SSO test access, baseline schedule, budget, risk register and communication plan.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "project-management",
+       "depends_on": []
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "1.2",
+     "name": "Monitoring & Control",
+     "description": "Ongoing tracking and sponsor engagement.",
+     "children": [
+      {
+       "id": "1.2.1",
+       "name": "Status reporting, risk and budget tracking",
+       "description": "Weekly status reports, risk and issue log, budget and contingency tracking, change control with sponsor.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "project-management",
+       "depends_on": [
+        "1.1.1"
+       ]
+      },
+      {
+       "id": "1.2.2",
+       "name": "Milestone demos and sponsor reviews",
+       "description": "Prepare and run the alpha demo on staging and collect sponsor feedback.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "project-management",
+       "depends_on": [
+        "4.2.3",
+        "5.1.2"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "1.3",
+     "name": "Closure",
+     "description": "Formal project closure.",
+     "children": [
+      {
+       "id": "1.3.1",
+       "name": "Closure report and lessons learned",
+       "description": "Final project closure report, budget reconciliation, sponsor acceptance and sign-off record.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 1.0,
+        "pessimistic": 2.0
+       },
+       "skill": "project-management",
+       "depends_on": [
+        "7.3.1"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    }
+   ],
+   "estimate": null,
+   "skill": "",
+   "depends_on": []
+  },
+  {
+   "id": "2",
+   "name": "Requirements & Design",
+   "description": "Requirements, architecture, API contract and UI/UX design in Figma.",
+   "children": [
+    {
+     "id": "2.1",
+     "name": "Requirements & Architecture",
+     "description": "Backlog, data model and API contract.",
+     "children": [
+      {
+       "id": "2.1.1",
+       "name": "Requirements workshops, user stories and acceptance criteria",
+       "description": "Workshops with sponsor and organizer reps; prioritized Must/Should backlog with acceptance criteria and FERPA/privacy data constraints.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "project-management",
+       "depends_on": [
+        "1.1.1"
+       ]
+      },
+      {
+       "id": "2.1.2",
+       "name": "Architecture and data model (ERD)",
+       "description": "Solution architecture on AWS and PostgreSQL entity model for users, events, RSVPs, check-ins, moderation states and notifications.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "postgresql",
+       "depends_on": [
+        "2.1.1"
+       ]
+      },
+      {
+       "id": "2.1.3",
+       "name": "OpenAPI contract draft",
+       "description": "Draft REST API contract for all endpoints so mobile and dashboard can build against it.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "2.1.1"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "2.2",
+     "name": "UI/UX Design",
+     "description": "Wireframes and visual design for the mobile app and web dashboard.",
+     "children": [
+      {
+       "id": "2.2.1",
+       "name": "Mobile app wireframes",
+       "description": "Wireframes for login, feed, search/filters, event detail, RSVP, My Events, QR ticket and notification preferences.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "ui-design",
+       "depends_on": [
+        "2.1.1"
+       ]
+      },
+      {
+       "id": "2.2.2",
+       "name": "Dashboard and moderation queue wireframes",
+       "description": "Wireframes for organizer event forms, RSVP/check-in lists, QR check-in, moderation queue and organizer account management.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "ui-design",
+       "depends_on": [
+        "2.1.1"
+       ]
+      },
+      {
+       "id": "2.2.3",
+       "name": "Design system and hi-fi mockups",
+       "description": "Figma design system, components and high-fidelity mockups applying basic accessibility practices.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "ui-design",
+       "depends_on": [
+        "2.2.1",
+        "2.2.2"
+       ]
+      },
+      {
+       "id": "2.2.4",
+       "name": "Design review and sponsor sign-off",
+       "description": "Review sessions with sponsor and organizers; approve wireframes, designs and API contract (design sign-off milestone).",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 1.0,
+        "pessimistic": 2.0
+       },
+       "skill": "ui-design",
+       "depends_on": [
+        "2.2.3",
+        "2.1.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    }
+   ],
+   "estimate": null,
+   "skill": "",
+   "depends_on": []
+  },
+  {
+   "id": "3",
+   "name": "Backend & Infrastructure",
+   "description": "REST API, PostgreSQL database, AWS environments, notifications, check-in and moderation backend.",
+   "children": [
+    {
+     "id": "3.1",
+     "name": "AWS Infrastructure & DevOps",
+     "description": "Environments, pipelines, monitoring and backups.",
+     "children": [
+      {
+       "id": "3.1.1",
+       "name": "AWS accounts, staging environment, RDS and S3",
+       "description": "Set up AWS accounts, VPC, staging compute, RDS PostgreSQL, S3 and secrets management.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "aws",
+       "depends_on": [
+        "2.1.2"
+       ]
+      },
+      {
+       "id": "3.1.2",
+       "name": "CI/CD pipeline",
+       "description": "Automated build, test and deploy pipelines for API and dashboard to staging, with mobile build automation hooks.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "aws",
+       "depends_on": [
+        "3.1.1"
+       ]
+      },
+      {
+       "id": "3.1.3",
+       "name": "Monitoring, logging and daily backups",
+       "description": "CloudWatch dashboards and alarms, error monitoring, centralized logs and automated daily RDS backups.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "aws",
+       "depends_on": [
+        "3.1.1"
+       ]
+      },
+      {
+       "id": "3.1.4",
+       "name": "Production environment provisioning",
+       "description": "Provision production environment mirroring staging, with hardened security groups and a backup restore test.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "aws",
+       "depends_on": [
+        "3.1.2",
+        "3.1.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "3.2",
+     "name": "Core REST API",
+     "description": "Schema, SSO, authorization, events and RSVPs.",
+     "children": [
+      {
+       "id": "3.2.1",
+       "name": "Database schema and migrations",
+       "description": "Implement PostgreSQL schema, indexes and migration tooling with seed data.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "postgresql",
+       "depends_on": [
+        "2.1.2",
+        "3.1.1"
+       ]
+      },
+      {
+       "id": "3.2.2",
+       "name": "University SSO integration (OIDC/SAML)",
+       "description": "Integrate university SSO for students and organizers using the test tenant; token validation and session handling; no local password store.",
+       "children": [],
+       "estimate": {
+        "optimistic": 4.0,
+        "likely": 5.0,
+        "pessimistic": 8.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.1.1"
+       ]
+      },
+      {
+       "id": "3.2.3",
+       "name": "Users, roles and authorization",
+       "description": "User provisioning on first SSO login, roles (student, organizer, moderator/admin) and endpoint authorization.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.1",
+        "3.2.2"
+       ]
+      },
+      {
+       "id": "3.2.4",
+       "name": "Events API: CRUD, search, categories and filters",
+       "description": "Event endpoints with pagination, full-text search, category filters and visibility rules showing published events only.",
+       "children": [],
+       "estimate": {
+        "optimistic": 4.0,
+        "likely": 5.0,
+        "pessimistic": 8.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.1"
+       ]
+      },
+      {
+       "id": "3.2.5",
+       "name": "RSVP API",
+       "description": "RSVP and cancel RSVP endpoints, capacity handling and My Events listing.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.4",
+        "3.2.3"
+       ]
+      },
+      {
+       "id": "3.2.6",
+       "name": "Organizer API: event management, attendee lists and CSV export",
+       "description": "Organizer-scoped create/edit/cancel events, RSVP and check-in lists and CSV export of attendees.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.4",
+        "3.2.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "3.3",
+     "name": "Notifications & Check-in Backend",
+     "description": "Push token management, reminder scheduling and QR check-in.",
+     "children": [
+      {
+       "id": "3.3.1",
+       "name": "Device token registration and preferences API",
+       "description": "Store push tokens per device and per-user notification preferences.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.3"
+       ]
+      },
+      {
+       "id": "3.3.2",
+       "name": "Reminder scheduler and push dispatch (24 h and 1 h)",
+       "description": "Scheduled worker sending 24 h and 1 h reminders via the push service, with retry, cancellation handling and delivery logging toward the 60 s target.",
+       "children": [],
+       "estimate": {
+        "optimistic": 4.0,
+        "likely": 5.0,
+        "pessimistic": 8.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.3.1",
+        "3.2.5"
+       ]
+      },
+      {
+       "id": "3.3.3",
+       "name": "QR token generation and check-in validation API",
+       "description": "Unique signed QR token per RSVP, check-in endpoint with duplicate-scan rejection and audit trail.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.5"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "3.4",
+     "name": "Moderation Backend",
+     "description": "Event approval workflow and organizer account management.",
+     "children": [
+      {
+       "id": "3.4.1",
+       "name": "Moderation workflow API",
+       "description": "Event state machine (pending, approved, rejected with reason, unpublished), queue listing and organizer-visible rejection reasons.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.4",
+        "3.2.3"
+       ]
+      },
+      {
+       "id": "3.4.2",
+       "name": "Organizer account management API",
+       "description": "Admin endpoints to grant, suspend and revoke organizer accounts.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "3.5",
+     "name": "Backend Quality & Docs",
+     "description": "Automated tests and API documentation.",
+     "children": [
+      {
+       "id": "3.5.1",
+       "name": "Unit and API tests (80% coverage)",
+       "description": "Unit and API tests for business logic, run in CI, reaching at least 80% coverage.",
+       "children": [],
+       "estimate": {
+        "optimistic": 5.0,
+        "likely": 6.0,
+        "pessimistic": 9.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.2.5",
+        "3.3.3",
+        "3.4.1"
+       ]
+      },
+      {
+       "id": "3.5.2",
+       "name": "OpenAPI/Swagger documentation finalization",
+       "description": "Finalize and publish OpenAPI documentation matching the implemented API.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 2.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.4.2",
+        "3.3.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    }
+   ],
+   "estimate": null,
+   "skill": "",
+   "depends_on": []
+  },
+  {
+   "id": "4",
+   "name": "Mobile App (iOS & Android)",
+   "description": "React Native TypeScript student app.",
+   "children": [
+    {
+     "id": "4.1",
+     "name": "App Foundation",
+     "description": "Project setup, UI kit, API client and login.",
+     "children": [
+      {
+       "id": "4.1.1",
+       "name": "React Native project setup and navigation",
+       "description": "Project scaffold, navigation, environment configs, iOS 16+/Android 10+ build settings.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "2.2.1"
+       ]
+      },
+      {
+       "id": "4.1.2",
+       "name": "Shared UI components and theming",
+       "description": "Reusable components implementing the Figma design system.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 5.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "2.2.3",
+        "4.1.1"
+       ]
+      },
+      {
+       "id": "4.1.3",
+       "name": "API client and session state",
+       "description": "Typed API client, secure token storage, state management and error handling.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "typescript",
+       "depends_on": [
+        "4.1.1",
+        "2.1.3"
+       ]
+      },
+      {
+       "id": "4.1.4",
+       "name": "SSO login flow",
+       "description": "University SSO sign-in via in-app browser flow, token refresh and logout.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 7.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.1.3",
+        "3.2.2"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "4.2",
+     "name": "Core Student Features",
+     "description": "Discovery, detail and RSVP.",
+     "children": [
+      {
+       "id": "4.2.1",
+       "name": "Event feed, search and category filters",
+       "description": "Paginated feed, search and filter UI.",
+       "children": [],
+       "estimate": {
+        "optimistic": 4.0,
+        "likely": 5.0,
+        "pessimistic": 7.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.1.2",
+        "4.1.3",
+        "3.2.4"
+       ]
+      },
+      {
+       "id": "4.2.2",
+       "name": "Event detail screen",
+       "description": "Event detail with RSVP state, location and organizer info.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.2.1"
+       ]
+      },
+      {
+       "id": "4.2.3",
+       "name": "RSVP, cancel RSVP and My Events",
+       "description": "RSVP and cancel actions with optimistic updates and the My Events list.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.2.2",
+        "3.2.5"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "4.3",
+     "name": "Notifications & QR Ticket",
+     "description": "Push integration, notification preferences and QR check-in ticket.",
+     "children": [
+      {
+       "id": "4.3.1",
+       "name": "Push notification registration and permissions",
+       "description": "Integrate platform push services (APNs/FCM), permission prompts and device token registration.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.1.4",
+        "3.3.1"
+       ]
+      },
+      {
+       "id": "4.3.2",
+       "name": "Notification preferences screen and reminder deep links",
+       "description": "Preferences screen and handling of reminder taps that open the related event.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.3.1",
+        "4.2.2"
+       ]
+      },
+      {
+       "id": "4.3.3",
+       "name": "QR ticket screen for RSVP check-in",
+       "description": "Display the unique QR code per RSVP with brightness boost and clear used/invalid states.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.2.3",
+        "3.3.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "4.4",
+     "name": "Hardening & Release Build",
+     "description": "Polish and store-ready builds.",
+     "children": [
+      {
+       "id": "4.4.1",
+       "name": "Error states, accessibility basics and polish",
+       "description": "Empty, offline and error states, basic accessibility best practices and UI polish against the designs.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.2.3",
+        "4.3.3",
+        "4.3.2"
+       ]
+      },
+      {
+       "id": "4.4.2",
+       "name": "Release build configuration and signing",
+       "description": "Production build variants, signing certificates, provisioning profiles, privacy manifests and crash reporting.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 2.0,
+        "pessimistic": 4.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.4.1"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    }
+   ],
+   "estimate": null,
+   "skill": "",
+   "depends_on": []
+  },
+  {
+   "id": "5",
+   "name": "Organizer Dashboard & Moderation Queue",
+   "description": "React web dashboard for student organizations and admin moderation.",
+   "children": [
+    {
+     "id": "5.1",
+     "name": "Organizer Dashboard",
+     "description": "Event management, attendee lists and check-in for organizers.",
+     "children": [
+      {
+       "id": "5.1.1",
+       "name": "Dashboard setup, SSO login and organizer role",
+       "description": "React app scaffold, layout, SSO login and role-based routing.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "react",
+       "depends_on": [
+        "2.2.3",
+        "3.2.2",
+        "3.1.2"
+       ]
+      },
+      {
+       "id": "5.1.2",
+       "name": "Create, edit and cancel event forms",
+       "description": "Event forms with validation, image upload to S3, edit and cancel flows, and visible moderation status.",
+       "children": [],
+       "estimate": {
+        "optimistic": 4.0,
+        "likely": 5.0,
+        "pessimistic": 7.0
+       },
+       "skill": "react",
+       "depends_on": [
+        "5.1.1",
+        "3.2.6"
+       ]
+      },
+      {
+       "id": "5.1.3",
+       "name": "RSVP and check-in lists with CSV export",
+       "description": "Attendee list views and CSV export of attendees.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 5.0
+       },
+       "skill": "react",
+       "depends_on": [
+        "5.1.2"
+       ]
+      },
+      {
+       "id": "5.1.4",
+       "name": "Organizer QR check-in function",
+       "description": "Webcam/handheld scan and manual code entry to mark attendance, with duplicate scan rejection feedback.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "react",
+       "depends_on": [
+        "5.1.3",
+        "3.3.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "5.2",
+     "name": "Admin Moderation Queue",
+     "description": "Moderator tools for event review and organizer accounts.",
+     "children": [
+      {
+       "id": "5.2.1",
+       "name": "Moderation queue UI: approve, reject and unpublish",
+       "description": "Pending queue, event preview, approve, reject with reason and unpublish actions.",
+       "children": [],
+       "estimate": {
+        "optimistic": 4.0,
+        "likely": 5.0,
+        "pessimistic": 7.0
+       },
+       "skill": "react",
+       "depends_on": [
+        "5.1.1",
+        "3.4.1"
+       ]
+      },
+      {
+       "id": "5.2.2",
+       "name": "Organizer account management UI",
+       "description": "Admin screens to grant, suspend and revoke organizer accounts.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "react",
+       "depends_on": [
+        "5.2.1",
+        "3.4.2"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    }
+   ],
+   "estimate": null,
+   "skill": "",
+   "depends_on": []
+  },
+  {
+   "id": "6",
+   "name": "Testing & Quality Assurance",
+   "description": "Test planning, system and regression testing, performance, security review, defect fixing and UAT.",
+   "children": [
+    {
+     "id": "6.1",
+     "name": "Test Planning & Automation",
+     "description": "Test plan, cases and smoke automation.",
+     "children": [
+      {
+       "id": "6.1.1",
+       "name": "Test plan and test cases",
+       "description": "Test strategy, device matrix (at least 4 physical devices), test cases mapped to Must-have stories and UAT script.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "testing",
+       "depends_on": [
+        "2.1.1"
+       ]
+      },
+      {
+       "id": "6.1.2",
+       "name": "Smoke test automation for dashboard and mobile",
+       "description": "Automated smoke checks for critical flows (login, RSVP, event creation) run against staging.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 5.0
+       },
+       "skill": "testing",
+       "depends_on": [
+        "4.2.3",
+        "5.1.2",
+        "6.1.1"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "6.2",
+     "name": "System Testing",
+     "description": "Functional, device, performance and security testing.",
+     "children": [
+      {
+       "id": "6.2.1",
+       "name": "Functional testing of alpha flows",
+       "description": "Manual testing of discovery, RSVP and organizer event flows on staging; log defects.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "testing",
+       "depends_on": [
+        "4.2.3",
+        "5.1.2",
+        "6.1.1"
+       ]
+      },
+      {
+       "id": "6.2.2",
+       "name": "QR check-in and push reminder device testing",
+       "description": "20 scripted QR check-in attempts, duplicate scan check, and 24 h / 1 h push delivery timing tests on physical iOS and Android devices.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 5.0
+       },
+       "skill": "testing",
+       "depends_on": [
+        "4.3.3",
+        "5.1.4",
+        "3.3.2",
+        "4.3.2",
+        "6.2.1"
+       ]
+      },
+      {
+       "id": "6.2.3",
+       "name": "Full regression on iOS and Android devices",
+       "description": "Full manual regression of mobile app, dashboard and moderation flow after feature freeze.",
+       "children": [],
+       "estimate": {
+        "optimistic": 5.0,
+        "likely": 7.0,
+        "pessimistic": 9.0
+       },
+       "skill": "testing",
+       "depends_on": [
+        "6.2.2",
+        "5.2.2",
+        "4.4.1",
+        "6.1.2",
+        "3.5.1"
+       ]
+      },
+      {
+       "id": "6.2.4",
+       "name": "Load test: scripts and execution",
+       "description": "Load test scripts and runs at 500 concurrent users against production-like environment; load test report.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.1.4",
+        "3.5.1",
+        "3.3.2"
+       ]
+      },
+      {
+       "id": "6.2.5",
+       "name": "Performance tuning and retest",
+       "description": "Query and index optimization, connection pooling and re-run to meet p95 under 500 ms with under 1% errors.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "postgresql",
+       "depends_on": [
+        "6.2.4"
+       ]
+      },
+      {
+       "id": "6.2.6",
+       "name": "OWASP top 10 security review",
+       "description": "Checklist-based review of API, dashboard and mobile app, including auth, data privacy and FERPA handling; fix high-risk findings.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 5.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "3.4.2",
+        "5.2.2",
+        "4.1.4"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "6.3",
+     "name": "Defect Fixing & UAT",
+     "description": "Fix defects from testing and support client acceptance.",
+     "children": [
+      {
+       "id": "6.3.1",
+       "name": "Backend defect fixing",
+       "description": "Fix backend defects from regression, security review and UAT.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "python",
+       "depends_on": [
+        "6.2.3",
+        "6.2.6"
+       ]
+      },
+      {
+       "id": "6.3.2",
+       "name": "Mobile defect fixing",
+       "description": "Fix mobile defects found in regression and UAT on iOS and Android.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 6.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "6.2.3"
+       ]
+      },
+      {
+       "id": "6.3.3",
+       "name": "Dashboard defect fixing",
+       "description": "Fix dashboard and moderation queue defects from regression and UAT.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 5.0
+       },
+       "skill": "react",
+       "depends_on": [
+        "6.2.3"
+       ]
+      },
+      {
+       "id": "6.3.4",
+       "name": "UAT preparation and support",
+       "description": "Prepare UAT scripts and test accounts, support organizers and moderators during UAT, and record sponsor sign-off.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 5.0
+       },
+       "skill": "testing",
+       "depends_on": [
+        "6.2.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    }
+   ],
+   "estimate": null,
+   "skill": "",
+   "depends_on": []
+  },
+  {
+   "id": "7",
+   "name": "Deployment, Documentation & Handover",
+   "description": "Documentation, production release, store submission and client handover.",
+   "children": [
+    {
+     "id": "7.1",
+     "name": "Documentation",
+     "description": "User guides and operations runbook.",
+     "children": [
+      {
+       "id": "7.1.1",
+       "name": "Organizer and moderator user guides",
+       "description": "Step-by-step guides with screenshots for organizers and moderators.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 5.0
+       },
+       "skill": "ui-design",
+       "depends_on": [
+        "5.2.2",
+        "4.3.3",
+        "5.1.4"
+       ]
+      },
+      {
+       "id": "7.1.2",
+       "name": "Operations runbook",
+       "description": "Deployment, monitoring, backup and restore procedures and infrastructure documentation.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "aws",
+       "depends_on": [
+        "3.1.4",
+        "3.5.2"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "7.2",
+     "name": "Release",
+     "description": "Production deployment and store submission.",
+     "children": [
+      {
+       "id": "7.2.1",
+       "name": "Production deployment of API and dashboard",
+       "description": "Deploy API, database migrations and dashboard to production with rollback plan.",
+       "children": [],
+       "estimate": {
+        "optimistic": 2.0,
+        "likely": 3.0,
+        "pessimistic": 4.0
+       },
+       "skill": "aws",
+       "depends_on": [
+        "3.1.4",
+        "6.3.1",
+        "6.3.3",
+        "6.2.5"
+       ]
+      },
+      {
+       "id": "7.2.2",
+       "name": "Store listings and submission to App Store and Google Play",
+       "description": "Prepare listing assets, privacy labels and client-provided legal text; submit builds to both stores.",
+       "children": [],
+       "estimate": {
+        "optimistic": 3.0,
+        "likely": 4.0,
+        "pessimistic": 5.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "4.4.2",
+        "6.3.2",
+        "6.3.4"
+       ]
+      },
+      {
+       "id": "7.2.3",
+       "name": "Store review follow-up and resubmission buffer",
+       "description": "Respond to review feedback and rebuild or resubmit if rejected.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 3.0,
+        "pessimistic": 6.0
+       },
+       "skill": "react-native",
+       "depends_on": [
+        "7.2.2"
+       ]
+      },
+      {
+       "id": "7.2.4",
+       "name": "Production smoke test with client",
+       "description": "Run production smoke test with the client after deployment and store release.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 1.0,
+        "pessimistic": 2.0
+       },
+       "skill": "testing",
+       "depends_on": [
+        "7.2.1",
+        "7.2.3"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    },
+    {
+     "id": "7.3",
+     "name": "Handover",
+     "description": "Client training and transfer.",
+     "children": [
+      {
+       "id": "7.3.1",
+       "name": "Handover session and recording",
+       "description": "Recorded handover session for client staff and delivery of repositories, documents and credentials.",
+       "children": [],
+       "estimate": {
+        "optimistic": 1.0,
+        "likely": 2.0,
+        "pessimistic": 3.0
+       },
+       "skill": "react",
+       "depends_on": [
+        "7.1.1",
+        "7.1.2",
+        "7.2.4"
+       ]
+      }
+     ],
+     "estimate": null,
+     "skill": "",
+     "depends_on": []
+    }
+   ],
+   "estimate": null,
+   "skill": "",
+   "depends_on": []
+  }
+ ],
+ "tasks": [
+  {
+   "id": "1.1.1",
+   "name": "Kickoff, backlog baseline and project plan",
+   "duration_days": 2.5,
+   "depends_on": [],
+   "skill": "project-management",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-01-11",
+   "early_finish": "2027-01-13",
+   "late_start": "2027-01-11",
+   "late_finish": "2027-01-13",
+   "total_float": 0.0,
+   "baseline_start": "2027-01-11",
+   "baseline_finish": "2027-01-13",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-11",
+   "actual_finish": "2027-01-13",
+   "notes": ""
+  },
+  {
+   "id": "1.2.1",
+   "name": "Status reporting, risk and budget tracking",
+   "duration_days": 4.5,
+   "depends_on": [
+    "1.1.1"
+   ],
+   "skill": "project-management",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "2.1.1"
+   ],
+   "early_start": "2027-01-19",
+   "early_finish": "2027-01-26",
+   "late_start": "2027-01-28",
+   "late_finish": "2027-02-04",
+   "total_float": 7.0,
+   "baseline_start": "2027-01-18",
+   "baseline_finish": "2027-01-22",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-19",
+   "actual_finish": "2027-01-26",
+   "notes": ""
+  },
+  {
+   "id": "1.2.2",
+   "name": "Milestone demos and sponsor reviews",
+   "duration_days": 2.0,
+   "depends_on": [
+    "4.2.3",
+    "5.1.2"
+   ],
+   "skill": "project-management",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "4.4.2"
+   ],
+   "early_start": "2027-04-05",
+   "early_finish": "2027-04-06",
+   "late_start": "2027-05-11",
+   "late_finish": "2027-05-12",
+   "total_float": 26.0,
+   "baseline_start": "2027-03-30",
+   "baseline_finish": "2027-04-01",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "1.3.1",
+   "name": "Closure report and lessons learned",
+   "duration_days": 1.5,
+   "depends_on": [
+    "7.3.1"
+   ],
+   "skill": "project-management",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "7.2.3"
+   ],
+   "early_start": "2027-06-07",
+   "early_finish": "2027-06-09",
+   "late_start": "2027-06-07",
+   "late_finish": "2027-06-09",
+   "total_float": 0.0,
+   "baseline_start": "2027-06-02",
+   "baseline_finish": "2027-06-03",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "2.1.1",
+   "name": "Requirements workshops, user stories and acceptance criteria",
+   "duration_days": 3.0,
+   "depends_on": [
+    "1.1.1"
+   ],
+   "skill": "project-management",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-01-14",
+   "early_finish": "2027-01-18",
+   "late_start": "2027-01-14",
+   "late_finish": "2027-01-18",
+   "total_float": 0.0,
+   "baseline_start": "2027-01-13",
+   "baseline_finish": "2027-01-18",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-14",
+   "actual_finish": "2027-01-18",
+   "notes": ""
+  },
+  {
+   "id": "2.1.2",
+   "name": "Architecture and data model (ERD)",
+   "duration_days": 2.0,
+   "depends_on": [
+    "2.1.1"
+   ],
+   "skill": "postgresql",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "1.1.1"
+   ],
+   "early_start": "2027-01-19",
+   "early_finish": "2027-01-21",
+   "late_start": "2027-01-19",
+   "late_finish": "2027-01-21",
+   "total_float": 0.0,
+   "baseline_start": "2027-01-18",
+   "baseline_finish": "2027-01-20",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-19",
+   "actual_finish": "2027-01-21",
+   "notes": ""
+  },
+  {
+   "id": "2.1.3",
+   "name": "OpenAPI contract draft",
+   "duration_days": 2.0,
+   "depends_on": [
+    "2.1.1"
+   ],
+   "skill": "python",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-01-19",
+   "early_finish": "2027-01-22",
+   "late_start": "2027-01-26",
+   "late_finish": "2027-01-29",
+   "total_float": 5.0,
+   "baseline_start": "2027-01-18",
+   "baseline_finish": "2027-01-21",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-19",
+   "actual_finish": "2027-01-22",
+   "notes": ""
+  },
+  {
+   "id": "2.2.1",
+   "name": "Mobile app wireframes",
+   "duration_days": 3.0,
+   "depends_on": [
+    "2.1.1"
+   ],
+   "skill": "ui-design",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-01-19",
+   "early_finish": "2027-01-26",
+   "late_start": "2027-01-19",
+   "late_finish": "2027-01-26",
+   "total_float": 0.0,
+   "baseline_start": "2027-01-18",
+   "baseline_finish": "2027-01-26",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-19",
+   "actual_finish": "2027-01-26",
+   "notes": ""
+  },
+  {
+   "id": "2.2.2",
+   "name": "Dashboard and moderation queue wireframes",
+   "duration_days": 3.0,
+   "depends_on": [
+    "2.1.1"
+   ],
+   "skill": "ui-design",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [
+    "2.2.1"
+   ],
+   "early_start": "2027-01-27",
+   "early_finish": "2027-02-05",
+   "late_start": "2027-01-27",
+   "late_finish": "2027-02-05",
+   "total_float": 0.0,
+   "baseline_start": "2027-01-26",
+   "baseline_finish": "2027-02-03",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-27",
+   "actual_finish": "2027-02-05",
+   "notes": ""
+  },
+  {
+   "id": "2.2.3",
+   "name": "Design system and hi-fi mockups",
+   "duration_days": 4.5,
+   "depends_on": [
+    "2.2.1",
+    "2.2.2"
+   ],
+   "skill": "ui-design",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-02-08",
+   "early_finish": "2027-02-19",
+   "late_start": "2027-02-08",
+   "late_finish": "2027-02-19",
+   "total_float": 0.0,
+   "baseline_start": "2027-02-03",
+   "baseline_finish": "2027-02-16",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-08",
+   "actual_finish": "2027-02-19",
+   "notes": ""
+  },
+  {
+   "id": "2.2.4",
+   "name": "Design review and sponsor sign-off",
+   "duration_days": 1.5,
+   "depends_on": [
+    "2.2.3",
+    "2.1.3"
+   ],
+   "skill": "ui-design",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [
+    "6.1.1"
+   ],
+   "early_start": "2027-03-02",
+   "early_finish": "2027-03-04",
+   "late_start": "2027-03-11",
+   "late_finish": "2027-03-15",
+   "total_float": 7.0,
+   "baseline_start": "2027-02-24",
+   "baseline_finish": "2027-03-01",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.1.1",
+   "name": "AWS accounts, staging environment, RDS and S3",
+   "duration_days": 4.5,
+   "depends_on": [
+    "2.1.2"
+   ],
+   "skill": "aws",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-01-22",
+   "early_finish": "2027-01-29",
+   "late_start": "2027-01-22",
+   "late_finish": "2027-01-29",
+   "total_float": 0.0,
+   "baseline_start": "2027-01-20",
+   "baseline_finish": "2027-01-26",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-22",
+   "actual_finish": "2027-01-29",
+   "notes": ""
+  },
+  {
+   "id": "3.1.2",
+   "name": "CI/CD pipeline",
+   "duration_days": 3.0,
+   "depends_on": [
+    "3.1.1"
+   ],
+   "skill": "aws",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.2.4"
+   ],
+   "early_start": "2027-02-15",
+   "early_finish": "2027-02-18",
+   "late_start": "2027-02-16",
+   "late_finish": "2027-02-19",
+   "total_float": 1.0,
+   "baseline_start": "2027-02-08",
+   "baseline_finish": "2027-02-11",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-15",
+   "actual_finish": "2027-02-18",
+   "notes": ""
+  },
+  {
+   "id": "3.1.3",
+   "name": "Monitoring, logging and daily backups",
+   "duration_days": 2.0,
+   "depends_on": [
+    "3.1.1"
+   ],
+   "skill": "aws",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.4.2"
+   ],
+   "early_start": "2027-03-30",
+   "early_finish": "2027-04-01",
+   "late_start": "2027-04-27",
+   "late_finish": "2027-04-28",
+   "total_float": 19.7,
+   "baseline_start": "2027-03-23",
+   "baseline_finish": "2027-03-24",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.1.4",
+   "name": "Production environment provisioning",
+   "duration_days": 2.0,
+   "depends_on": [
+    "3.1.2",
+    "3.1.3"
+   ],
+   "skill": "aws",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-04-01",
+   "early_finish": "2027-04-05",
+   "late_start": "2027-04-29",
+   "late_finish": "2027-04-30",
+   "total_float": 19.7,
+   "baseline_start": "2027-03-25",
+   "baseline_finish": "2027-03-26",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.2.1",
+   "name": "Database schema and migrations",
+   "duration_days": 3.0,
+   "depends_on": [
+    "2.1.2",
+    "3.1.1"
+   ],
+   "skill": "postgresql",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-02-01",
+   "early_finish": "2027-02-04",
+   "late_start": "2027-02-02",
+   "late_finish": "2027-02-05",
+   "total_float": 1.0,
+   "baseline_start": "2027-01-27",
+   "baseline_finish": "2027-01-29",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-01",
+   "actual_finish": "2027-02-04",
+   "notes": ""
+  },
+  {
+   "id": "3.2.2",
+   "name": "University SSO integration (OIDC/SAML)",
+   "duration_days": 5.5,
+   "depends_on": [
+    "3.1.1"
+   ],
+   "skill": "python",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [
+    "2.1.3"
+   ],
+   "early_start": "2027-02-01",
+   "early_finish": "2027-02-09",
+   "late_start": "2027-02-01",
+   "late_finish": "2027-02-09",
+   "total_float": 0.0,
+   "baseline_start": "2027-01-27",
+   "baseline_finish": "2027-02-05",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-01",
+   "actual_finish": "2027-02-09",
+   "notes": ""
+  },
+  {
+   "id": "3.2.3",
+   "name": "Users, roles and authorization",
+   "duration_days": 3.0,
+   "depends_on": [
+    "3.2.1",
+    "3.2.2"
+   ],
+   "skill": "python",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-02-10",
+   "early_finish": "2027-02-15",
+   "late_start": "2027-02-10",
+   "late_finish": "2027-02-15",
+   "total_float": 0.0,
+   "baseline_start": "2027-02-05",
+   "baseline_finish": "2027-02-11",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-10",
+   "actual_finish": "2027-02-15",
+   "notes": ""
+  },
+  {
+   "id": "3.2.4",
+   "name": "Events API: CRUD, search, categories and filters",
+   "duration_days": 5.5,
+   "depends_on": [
+    "3.2.1"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-02-05",
+   "early_finish": "2027-02-12",
+   "late_start": "2027-02-08",
+   "late_finish": "2027-02-15",
+   "total_float": 1.0,
+   "baseline_start": "2027-02-01",
+   "baseline_finish": "2027-02-08",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-05",
+   "actual_finish": "2027-02-12",
+   "notes": ""
+  },
+  {
+   "id": "3.2.5",
+   "name": "RSVP API",
+   "duration_days": 3.0,
+   "depends_on": [
+    "3.2.4",
+    "3.2.3"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.2.6"
+   ],
+   "early_start": "2027-02-23",
+   "early_finish": "2027-02-26",
+   "late_start": "2027-03-08",
+   "late_finish": "2027-03-10",
+   "total_float": 8.2,
+   "baseline_start": "2027-02-16",
+   "baseline_finish": "2027-02-19",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.2.6",
+   "name": "Organizer API: event management, attendee lists and CSV export",
+   "duration_days": 3.0,
+   "depends_on": [
+    "3.2.4",
+    "3.2.3"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.1.2"
+   ],
+   "early_start": "2027-02-19",
+   "early_finish": "2027-02-23",
+   "late_start": "2027-02-25",
+   "late_finish": "2027-03-01",
+   "total_float": 4.2,
+   "baseline_start": "2027-02-11",
+   "baseline_finish": "2027-02-16",
+   "status": "in_progress",
+   "percent_complete": 40.0,
+   "actual_start": "2027-02-19",
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.3.1",
+   "name": "Device token registration and preferences API",
+   "duration_days": 2.0,
+   "depends_on": [
+    "3.2.3"
+   ],
+   "skill": "python",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-02-16",
+   "early_finish": "2027-02-19",
+   "late_start": "2027-02-16",
+   "late_finish": "2027-02-19",
+   "total_float": 0.0,
+   "baseline_start": "2027-02-11",
+   "baseline_finish": "2027-02-15",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-16",
+   "actual_finish": "2027-02-19",
+   "notes": ""
+  },
+  {
+   "id": "3.3.2",
+   "name": "Reminder scheduler and push dispatch (24 h and 1 h)",
+   "duration_days": 5.5,
+   "depends_on": [
+    "3.3.1",
+    "3.2.5"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.3.3"
+   ],
+   "early_start": "2027-03-10",
+   "early_finish": "2027-03-17",
+   "late_start": "2027-03-24",
+   "late_finish": "2027-03-31",
+   "total_float": 9.7,
+   "baseline_start": "2027-03-03",
+   "baseline_finish": "2027-03-10",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.3.3",
+   "name": "QR token generation and check-in validation API",
+   "duration_days": 3.0,
+   "depends_on": [
+    "3.2.5"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.4.1"
+   ],
+   "early_start": "2027-03-05",
+   "early_finish": "2027-03-10",
+   "late_start": "2027-03-19",
+   "late_finish": "2027-03-23",
+   "total_float": 9.7,
+   "baseline_start": "2027-02-26",
+   "baseline_finish": "2027-03-02",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.4.1",
+   "name": "Moderation workflow API",
+   "duration_days": 4.5,
+   "depends_on": [
+    "3.2.4",
+    "3.2.3"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.2.5"
+   ],
+   "early_start": "2027-02-26",
+   "early_finish": "2027-03-05",
+   "late_start": "2027-03-12",
+   "late_finish": "2027-03-18",
+   "total_float": 9.366667,
+   "baseline_start": "2027-02-19",
+   "baseline_finish": "2027-02-25",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.4.2",
+   "name": "Organizer account management API",
+   "duration_days": 2.0,
+   "depends_on": [
+    "3.2.3"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.5.1"
+   ],
+   "early_start": "2027-03-26",
+   "early_finish": "2027-03-30",
+   "late_start": "2027-04-09",
+   "late_finish": "2027-04-12",
+   "total_float": 9.7,
+   "baseline_start": "2027-03-19",
+   "baseline_finish": "2027-03-22",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.5.1",
+   "name": "Unit and API tests (80% coverage)",
+   "duration_days": 6.5,
+   "depends_on": [
+    "3.2.5",
+    "3.3.3",
+    "3.4.1"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.3.2"
+   ],
+   "early_start": "2027-03-17",
+   "early_finish": "2027-03-26",
+   "late_start": "2027-03-31",
+   "late_finish": "2027-04-08",
+   "total_float": 9.7,
+   "baseline_start": "2027-03-10",
+   "baseline_finish": "2027-03-18",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "3.5.2",
+   "name": "OpenAPI/Swagger documentation finalization",
+   "duration_days": 2.0,
+   "depends_on": [
+    "3.4.2",
+    "3.3.3"
+   ],
+   "skill": "python",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [
+    "5.2.2"
+   ],
+   "early_start": "2027-04-13",
+   "early_finish": "2027-04-15",
+   "late_start": "2027-05-12",
+   "late_finish": "2027-05-17",
+   "total_float": 21.833333,
+   "baseline_start": "2027-04-07",
+   "baseline_finish": "2027-04-12",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.1.1",
+   "name": "React Native project setup and navigation",
+   "duration_days": 3.0,
+   "depends_on": [
+    "2.2.1"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "1.2.1"
+   ],
+   "early_start": "2027-01-27",
+   "early_finish": "2027-02-01",
+   "late_start": "2027-02-05",
+   "late_finish": "2027-02-10",
+   "total_float": 7.0,
+   "baseline_start": "2027-01-26",
+   "baseline_finish": "2027-01-29",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-01-27",
+   "actual_finish": "2027-02-01",
+   "notes": ""
+  },
+  {
+   "id": "4.1.2",
+   "name": "Shared UI components and theming",
+   "duration_days": 4.0,
+   "depends_on": [
+    "2.2.3",
+    "4.1.1"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "4.1.4"
+   ],
+   "early_start": "2027-02-22",
+   "early_finish": "2027-02-25",
+   "late_start": "2027-02-23",
+   "late_finish": "2027-02-26",
+   "total_float": 1.0,
+   "baseline_start": "2027-02-16",
+   "baseline_finish": "2027-02-22",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.1.3",
+   "name": "API client and session state",
+   "duration_days": 2.5,
+   "depends_on": [
+    "4.1.1",
+    "2.1.3"
+   ],
+   "skill": "typescript",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-02-02",
+   "early_finish": "2027-02-04",
+   "late_start": "2027-02-11",
+   "late_finish": "2027-02-15",
+   "total_float": 7.0,
+   "baseline_start": "2027-01-29",
+   "baseline_finish": "2027-02-02",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-02",
+   "actual_finish": "2027-02-04",
+   "notes": ""
+  },
+  {
+   "id": "4.1.4",
+   "name": "SSO login flow",
+   "duration_days": 4.5,
+   "depends_on": [
+    "4.1.3",
+    "3.2.2"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-02-10",
+   "early_finish": "2027-02-16",
+   "late_start": "2027-02-16",
+   "late_finish": "2027-02-22",
+   "total_float": 4.0,
+   "baseline_start": "2027-02-05",
+   "baseline_finish": "2027-02-11",
+   "status": "done",
+   "percent_complete": 100.0,
+   "actual_start": "2027-02-10",
+   "actual_finish": "2027-02-16",
+   "notes": ""
+  },
+  {
+   "id": "4.2.1",
+   "name": "Event feed, search and category filters",
+   "duration_days": 5.5,
+   "depends_on": [
+    "4.1.2",
+    "4.1.3",
+    "3.2.4"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-02-26",
+   "early_finish": "2027-03-05",
+   "late_start": "2027-03-01",
+   "late_finish": "2027-03-08",
+   "total_float": 1.0,
+   "baseline_start": "2027-02-22",
+   "baseline_finish": "2027-03-01",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.2.2",
+   "name": "Event detail screen",
+   "duration_days": 2.5,
+   "depends_on": [
+    "4.2.1"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-03-05",
+   "early_finish": "2027-03-09",
+   "late_start": "2027-03-08",
+   "late_finish": "2027-03-10",
+   "total_float": 1.0,
+   "baseline_start": "2027-03-02",
+   "baseline_finish": "2027-03-04",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.2.3",
+   "name": "RSVP, cancel RSVP and My Events",
+   "duration_days": 3.0,
+   "depends_on": [
+    "4.2.2",
+    "3.2.5"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-03-10",
+   "early_finish": "2027-03-12",
+   "late_start": "2027-03-11",
+   "late_finish": "2027-03-15",
+   "total_float": 1.0,
+   "baseline_start": "2027-03-04",
+   "baseline_finish": "2027-03-09",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.3.1",
+   "name": "Push notification registration and permissions",
+   "duration_days": 4.5,
+   "depends_on": [
+    "4.1.4",
+    "3.3.1"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "4.2.3"
+   ],
+   "early_start": "2027-03-15",
+   "early_finish": "2027-03-19",
+   "late_start": "2027-03-24",
+   "late_finish": "2027-03-30",
+   "total_float": 7.5,
+   "baseline_start": "2027-03-09",
+   "baseline_finish": "2027-03-15",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.3.2",
+   "name": "Notification preferences screen and reminder deep links",
+   "duration_days": 2.0,
+   "depends_on": [
+    "4.3.1",
+    "4.2.2"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "4.3.3"
+   ],
+   "early_start": "2027-03-24",
+   "early_finish": "2027-03-26",
+   "late_start": "2027-04-05",
+   "late_finish": "2027-04-06",
+   "total_float": 7.5,
+   "baseline_start": "2027-03-19",
+   "baseline_finish": "2027-03-22",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.3.3",
+   "name": "QR ticket screen for RSVP check-in",
+   "duration_days": 3.0,
+   "depends_on": [
+    "4.2.3",
+    "3.3.3"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "4.3.1"
+   ],
+   "early_start": "2027-03-19",
+   "early_finish": "2027-03-24",
+   "late_start": "2027-03-31",
+   "late_finish": "2027-04-02",
+   "total_float": 7.5,
+   "baseline_start": "2027-03-16",
+   "baseline_finish": "2027-03-18",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.4.1",
+   "name": "Error states, accessibility basics and polish",
+   "duration_days": 3.0,
+   "depends_on": [
+    "4.2.3",
+    "4.3.3",
+    "4.3.2"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-03-26",
+   "early_finish": "2027-03-31",
+   "late_start": "2027-04-14",
+   "late_finish": "2027-04-16",
+   "total_float": 12.5,
+   "baseline_start": "2027-03-23",
+   "baseline_finish": "2027-03-25",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "4.4.2",
+   "name": "Release build configuration and signing",
+   "duration_days": 2.5,
+   "depends_on": [
+    "4.4.1"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-03-31",
+   "early_finish": "2027-04-02",
+   "late_start": "2027-05-06",
+   "late_finish": "2027-05-10",
+   "total_float": 26.0,
+   "baseline_start": "2027-03-26",
+   "baseline_finish": "2027-03-30",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "5.1.1",
+   "name": "Dashboard setup, SSO login and organizer role",
+   "duration_days": 4.5,
+   "depends_on": [
+    "2.2.3",
+    "3.2.2",
+    "3.1.2"
+   ],
+   "skill": "react",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.3.1"
+   ],
+   "early_start": "2027-02-22",
+   "early_finish": "2027-03-01",
+   "late_start": "2027-02-22",
+   "late_finish": "2027-03-01",
+   "total_float": 0.0,
+   "baseline_start": "2027-02-16",
+   "baseline_finish": "2027-02-24",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "5.1.2",
+   "name": "Create, edit and cancel event forms",
+   "duration_days": 5.5,
+   "depends_on": [
+    "5.1.1",
+    "3.2.6"
+   ],
+   "skill": "react",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-03-02",
+   "early_finish": "2027-03-11",
+   "late_start": "2027-03-02",
+   "late_finish": "2027-03-11",
+   "total_float": 0.0,
+   "baseline_start": "2027-02-24",
+   "baseline_finish": "2027-03-05",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "5.1.3",
+   "name": "RSVP and check-in lists with CSV export",
+   "duration_days": 4.0,
+   "depends_on": [
+    "5.1.2"
+   ],
+   "skill": "react",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-03-11",
+   "early_finish": "2027-03-18",
+   "late_start": "2027-03-11",
+   "late_finish": "2027-03-18",
+   "total_float": 0.0,
+   "baseline_start": "2027-03-05",
+   "baseline_finish": "2027-03-15",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "5.1.4",
+   "name": "Organizer QR check-in function",
+   "duration_days": 4.5,
+   "depends_on": [
+    "5.1.3",
+    "3.3.3"
+   ],
+   "skill": "react",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [
+    "5.2.1"
+   ],
+   "early_start": "2027-03-30",
+   "early_finish": "2027-04-06",
+   "late_start": "2027-03-30",
+   "late_finish": "2027-04-06",
+   "total_float": 0.0,
+   "baseline_start": "2027-03-24",
+   "baseline_finish": "2027-04-01",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "5.2.1",
+   "name": "Moderation queue UI: approve, reject and unpublish",
+   "duration_days": 5.5,
+   "depends_on": [
+    "5.1.1",
+    "3.4.1"
+   ],
+   "skill": "react",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [
+    "5.1.3"
+   ],
+   "early_start": "2027-03-18",
+   "early_finish": "2027-03-29",
+   "late_start": "2027-03-18",
+   "late_finish": "2027-03-29",
+   "total_float": 0.0,
+   "baseline_start": "2027-03-15",
+   "baseline_finish": "2027-03-24",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "5.2.2",
+   "name": "Organizer account management UI",
+   "duration_days": 3.0,
+   "depends_on": [
+    "5.2.1",
+    "3.4.2"
+   ],
+   "skill": "react",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [
+    "5.1.4"
+   ],
+   "early_start": "2027-04-07",
+   "early_finish": "2027-04-12",
+   "late_start": "2027-04-13",
+   "late_finish": "2027-04-16",
+   "total_float": 4.0,
+   "baseline_start": "2027-04-01",
+   "baseline_finish": "2027-04-07",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.1.1",
+   "name": "Test plan and test cases",
+   "duration_days": 3.0,
+   "depends_on": [
+    "2.1.1"
+   ],
+   "skill": "testing",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [
+    "2.2.3"
+   ],
+   "early_start": "2027-02-22",
+   "early_finish": "2027-03-01",
+   "late_start": "2027-03-03",
+   "late_finish": "2027-03-10",
+   "total_float": 7.0,
+   "baseline_start": "2027-02-16",
+   "baseline_finish": "2027-02-24",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.1.2",
+   "name": "Smoke test automation for dashboard and mobile",
+   "duration_days": 3.5,
+   "depends_on": [
+    "4.2.3",
+    "5.1.2",
+    "6.1.1"
+   ],
+   "skill": "testing",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [
+    "6.2.1"
+   ],
+   "early_start": "2027-03-26",
+   "early_finish": "2027-04-05",
+   "late_start": "2027-03-29",
+   "late_finish": "2027-04-06",
+   "total_float": 1.0,
+   "baseline_start": "2027-03-22",
+   "baseline_finish": "2027-03-31",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.2.1",
+   "name": "Functional testing of alpha flows",
+   "duration_days": 4.5,
+   "depends_on": [
+    "4.2.3",
+    "5.1.2",
+    "6.1.1"
+   ],
+   "skill": "testing",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [
+    "2.2.4"
+   ],
+   "early_start": "2027-03-15",
+   "early_finish": "2027-03-25",
+   "late_start": "2027-03-16",
+   "late_finish": "2027-03-26",
+   "total_float": 1.0,
+   "baseline_start": "2027-03-09",
+   "baseline_finish": "2027-03-22",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.2.2",
+   "name": "QR check-in and push reminder device testing",
+   "duration_days": 4.0,
+   "depends_on": [
+    "4.3.3",
+    "5.1.4",
+    "3.3.2",
+    "4.3.2",
+    "6.2.1"
+   ],
+   "skill": "testing",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [
+    "6.1.2"
+   ],
+   "early_start": "2027-04-07",
+   "early_finish": "2027-04-16",
+   "late_start": "2027-04-07",
+   "late_finish": "2027-04-16",
+   "total_float": 0.0,
+   "baseline_start": "2027-04-01",
+   "baseline_finish": "2027-04-13",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.2.3",
+   "name": "Full regression on iOS and Android devices",
+   "duration_days": 7.0,
+   "depends_on": [
+    "6.2.2",
+    "5.2.2",
+    "4.4.1",
+    "6.1.2",
+    "3.5.1"
+   ],
+   "skill": "testing",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-04-19",
+   "early_finish": "2027-05-06",
+   "late_start": "2027-04-19",
+   "late_finish": "2027-05-06",
+   "total_float": 0.0,
+   "baseline_start": "2027-04-13",
+   "baseline_finish": "2027-05-03",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.2.4",
+   "name": "Load test: scripts and execution",
+   "duration_days": 3.0,
+   "depends_on": [
+    "3.1.4",
+    "3.5.1",
+    "3.3.2"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-04-05",
+   "early_finish": "2027-04-08",
+   "late_start": "2027-05-03",
+   "late_finish": "2027-05-05",
+   "total_float": 19.7,
+   "baseline_start": "2027-03-29",
+   "baseline_finish": "2027-03-31",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.2.5",
+   "name": "Performance tuning and retest",
+   "duration_days": 4.0,
+   "depends_on": [
+    "6.2.4"
+   ],
+   "skill": "postgresql",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-04-08",
+   "early_finish": "2027-04-14",
+   "late_start": "2027-05-06",
+   "late_finish": "2027-05-11",
+   "total_float": 19.7,
+   "baseline_start": "2027-04-01",
+   "baseline_finish": "2027-04-06",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.2.6",
+   "name": "OWASP top 10 security review",
+   "duration_days": 3.5,
+   "depends_on": [
+    "3.4.2",
+    "5.2.2",
+    "4.1.4"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "6.2.5"
+   ],
+   "early_start": "2027-04-14",
+   "early_finish": "2027-04-19",
+   "late_start": "2027-05-12",
+   "late_finish": "2027-05-17",
+   "total_float": 19.7,
+   "baseline_start": "2027-04-07",
+   "baseline_finish": "2027-04-12",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.3.1",
+   "name": "Backend defect fixing",
+   "duration_days": 4.5,
+   "depends_on": [
+    "6.2.3",
+    "6.2.6"
+   ],
+   "skill": "python",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "7.1.2"
+   ],
+   "early_start": "2027-05-07",
+   "early_finish": "2027-05-13",
+   "late_start": "2027-05-19",
+   "late_finish": "2027-05-25",
+   "total_float": 8.5,
+   "baseline_start": "2027-05-03",
+   "baseline_finish": "2027-05-07",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.3.2",
+   "name": "Mobile defect fixing",
+   "duration_days": 4.5,
+   "depends_on": [
+    "6.2.3"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [
+    "1.2.2"
+   ],
+   "early_start": "2027-05-07",
+   "early_finish": "2027-05-13",
+   "late_start": "2027-05-13",
+   "late_finish": "2027-05-19",
+   "total_float": 4.0,
+   "baseline_start": "2027-05-03",
+   "baseline_finish": "2027-05-07",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.3.3",
+   "name": "Dashboard defect fixing",
+   "duration_days": 3.5,
+   "depends_on": [
+    "6.2.3"
+   ],
+   "skill": "react",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [
+    "3.5.2"
+   ],
+   "early_start": "2027-05-07",
+   "early_finish": "2027-05-13",
+   "late_start": "2027-05-19",
+   "late_finish": "2027-05-25",
+   "total_float": 8.333333,
+   "baseline_start": "2027-05-03",
+   "baseline_finish": "2027-05-10",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "6.3.4",
+   "name": "UAT preparation and support",
+   "duration_days": 4.0,
+   "depends_on": [
+    "6.2.3"
+   ],
+   "skill": "testing",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-05-07",
+   "early_finish": "2027-05-18",
+   "late_start": "2027-05-07",
+   "late_finish": "2027-05-18",
+   "total_float": 0.0,
+   "baseline_start": "2027-05-03",
+   "baseline_finish": "2027-05-13",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "7.1.1",
+   "name": "Organizer and moderator user guides",
+   "duration_days": 4.0,
+   "depends_on": [
+    "5.2.2",
+    "4.3.3",
+    "5.1.4"
+   ],
+   "skill": "ui-design",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [
+    "6.3.4"
+   ],
+   "early_start": "2027-05-19",
+   "early_finish": "2027-05-28",
+   "late_start": "2027-05-19",
+   "late_finish": "2027-05-28",
+   "total_float": 0.0,
+   "baseline_start": "2027-05-13",
+   "baseline_finish": "2027-05-25",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "7.1.2",
+   "name": "Operations runbook",
+   "duration_days": 2.0,
+   "depends_on": [
+    "3.1.4",
+    "3.5.2"
+   ],
+   "skill": "aws",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [
+    "6.2.6"
+   ],
+   "early_start": "2027-04-19",
+   "early_finish": "2027-04-21",
+   "late_start": "2027-05-17",
+   "late_finish": "2027-05-19",
+   "total_float": 19.7,
+   "baseline_start": "2027-04-13",
+   "baseline_finish": "2027-04-14",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "7.2.1",
+   "name": "Production deployment of API and dashboard",
+   "duration_days": 3.0,
+   "depends_on": [
+    "3.1.4",
+    "6.3.1",
+    "6.3.3",
+    "6.2.5"
+   ],
+   "skill": "aws",
+   "assignee": "Ana",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-05-13",
+   "early_finish": "2027-05-18",
+   "late_start": "2027-05-26",
+   "late_finish": "2027-05-28",
+   "total_float": 8.333333,
+   "baseline_start": "2027-05-10",
+   "baseline_finish": "2027-05-13",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "7.2.2",
+   "name": "Store listings and submission to App Store and Google Play",
+   "duration_days": 4.0,
+   "depends_on": [
+    "4.4.2",
+    "6.3.2",
+    "6.3.4"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-05-19",
+   "early_finish": "2027-05-24",
+   "late_start": "2027-05-19",
+   "late_finish": "2027-05-25",
+   "total_float": 0.5,
+   "baseline_start": "2027-05-13",
+   "baseline_finish": "2027-05-19",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "7.2.3",
+   "name": "Store review follow-up and resubmission buffer",
+   "duration_days": 3.5,
+   "depends_on": [
+    "7.2.2"
+   ],
+   "skill": "react-native",
+   "assignee": "Ben",
+   "assignment_locked": false,
+   "resource_after": [],
+   "early_start": "2027-05-25",
+   "early_finish": "2027-05-28",
+   "late_start": "2027-05-25",
+   "late_finish": "2027-05-28",
+   "total_float": 0.5,
+   "baseline_start": "2027-05-19",
+   "baseline_finish": "2027-05-24",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "7.2.4",
+   "name": "Production smoke test with client",
+   "duration_days": 1.5,
+   "depends_on": [
+    "7.2.1",
+    "7.2.3"
+   ],
+   "skill": "testing",
+   "assignee": "Dev",
+   "assignment_locked": false,
+   "resource_after": [
+    "7.1.1"
+   ],
+   "early_start": "2027-05-31",
+   "early_finish": "2027-06-02",
+   "late_start": "2027-05-31",
+   "late_finish": "2027-06-02",
+   "total_float": 0.0,
+   "baseline_start": "2027-05-25",
+   "baseline_finish": "2027-05-28",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  },
+  {
+   "id": "7.3.1",
+   "name": "Handover session and recording",
+   "duration_days": 2.0,
+   "depends_on": [
+    "7.1.1",
+    "7.1.2",
+    "7.2.4"
+   ],
+   "skill": "react",
+   "assignee": "Chloe",
+   "assignment_locked": false,
+   "resource_after": [
+    "6.3.3"
+   ],
+   "early_start": "2027-06-03",
+   "early_finish": "2027-06-07",
+   "late_start": "2027-06-03",
+   "late_finish": "2027-06-07",
+   "total_float": 0.0,
+   "baseline_start": "2027-05-28",
+   "baseline_finish": "2027-06-02",
+   "status": "not_started",
+   "percent_complete": 0.0,
+   "actual_start": null,
+   "actual_finish": null,
+   "notes": ""
+  }
+ ],
+ "schedule": {
+  "computed_at": "2026-11-19T12:40:15.649154",
+  "start": "2027-01-11",
+  "finish": "2027-06-09",
+  "duration_workdays": 107.17,
+  "critical_path": [
+   "5.1.1",
+   "5.1.2",
+   "5.1.3",
+   "5.2.1",
+   "5.1.4",
+   "6.2.2",
+   "6.2.3",
+   "6.3.4",
+   "7.1.1",
+   "7.2.4",
+   "7.3.1",
+   "1.3.1"
+  ],
+  "overrun_workdays": 27.17,
+  "status_date": "2027-02-22",
+  "baseline_finish": "2027-06-03",
+  "resource_leveled": true
+ },
+ "risks": [
+  {
+   "id": "R:deadline",
+   "title": "Schedule finishes after the deadline",
+   "description": "Forecast finish 2027-06-09 is 27.17 working days after the deadline 2027-04-30.",
+   "category": "schedule",
+   "probability": 5,
+   "impact": 5,
+   "mitigation": "Ask the sponsor this week to approve a descoped MVP that fits 2027-04-30: defer CSV export, notification preferences and advanced search filters to a post-launch release, and drop the manual regression matrix to 2 devices per platform. Re-baseline the plan, and if the forecast is still more than 5 days late, request a sponsor decision on a launch-date move or on a limited-scope soft launch.",
+   "owner": "Project Manager",
+   "source": "deadline_overrun",
+   "status": "open",
+   "evidence": "Forecast finish 2027-06-09 is 27.17 working days after the deadline 2027-04-30.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:skill_gap:project-management",
+   "title": "No team member has 'project-management' skills",
+   "description": "2 open task(s) need project-management: 1.2.2, 1.3.1.",
+   "category": "resources",
+   "probability": 3,
+   "impact": 4,
+   "mitigation": "Assign the Project Manager explicitly to tasks 1.2.2 and 1.3.1 and keep these duties off the developers' plates. Set up a weekly 30-minute plan/risk review and a single sponsor decision log so PM work does not consume build hours.",
+   "owner": "Project Manager",
+   "source": "skill_gap",
+   "status": "open",
+   "evidence": "2 open task(s) need project-management: 1.2.2, 1.3.1.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:spof:react",
+   "title": "Only Chloe can do 'react' work on the critical path",
+   "description": "6 critical task(s) need react; Chloe is the only team member with it.",
+   "category": "resources",
+   "probability": 2,
+   "impact": 4,
+   "mitigation": "Have Ben, who knows TypeScript and React Native, take the shared UI components and simple dashboard screens (event list, RSVP list) so Chloe focuses on the organizer forms and moderation queue. Hold pair sessions and PR reviews between Ben and Chloe by 2027-03-05 so each can cover the other's work.",
+   "owner": "Project Manager",
+   "source": "single_point_of_failure",
+   "status": "open",
+   "evidence": "6 critical task(s) need react; Chloe is the only team member with it.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:spof:testing",
+   "title": "Only Dev can do 'testing' work on the critical path",
+   "description": "4 critical task(s) need testing; Dev is the only team member with it.",
+   "category": "resources",
+   "probability": 2,
+   "impact": 4,
+   "mitigation": "Move unit and API test authoring to the developers (each writes tests for their own code, with CI gates) so Dev only runs exploratory, regression and UAT testing. Dev writes a prioritized smoke/regression checklist by 2027-03-05, and Chloe takes 4-6 h/week of test execution during the regression window.",
+   "owner": "Dev",
+   "source": "single_point_of_failure",
+   "status": "open",
+   "evidence": "4 critical task(s) need testing; Dev is the only team member with it.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:spof:ui-design",
+   "title": "Only Dev can do 'ui-design' work on the critical path",
+   "description": "1 critical task(s) need ui-design; Dev is the only team member with it.",
+   "category": "resources",
+   "probability": 2,
+   "impact": 3,
+   "mitigation": "Freeze the core Figma screens and component library by 2027-03-05 and reuse a standard UI kit (e.g. React Native Paper or an existing Figma kit) to cut design effort. Ben and Chloe will handle minor design adjustments from the component library, so Dev's ui-design hours are protected for testing.",
+   "owner": "Dev",
+   "source": "single_point_of_failure",
+   "status": "open",
+   "evidence": "1 critical task(s) need ui-design; Dev is the only team member with it.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:near_critical",
+   "title": "Many tasks have almost no slack",
+   "description": "8 open tasks have less than 2 working days of float in addition to 12 critical tasks.",
+   "category": "schedule",
+   "probability": 3,
+   "impact": 3,
+   "mitigation": "Track the 8 near-zero-float tasks and the critical tasks on a weekly burn-down, and re-run the schedule each Monday. Start any task with an external dependency (SSO, store accounts, push credentials) at least one week early, and assign a named backup for each of these tasks.",
+   "owner": "Project Manager",
+   "source": "near_critical_tasks",
+   "status": "open",
+   "evidence": "8 open tasks have less than 2 working days of float in addition to 12 critical tasks.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:low_spi",
+   "title": "Work is behind plan",
+   "description": "SPI is 0.83 as of 2027-02-22: earned 62.2 of 75.4 planned person-days.",
+   "category": "schedule",
+   "probability": 4,
+   "impact": 3,
+   "mitigation": "Run a one-time root-cause review of the 0.83 SPI (estimates, blocked tasks, rework, availability) by 2027-02-26, and fix the biggest cause. Use the capacity of the team to focus on feature-complete work, defer low-value backlog items, and cap work in progress to two items per developer.",
+   "owner": "Project Manager",
+   "source": "low_spi",
+   "status": "open",
+   "evidence": "SPI is 0.83 as of 2027-02-22: earned 62.2 of 75.4 planned person-days.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:critical_slip",
+   "title": "Critical-path tasks are slipping",
+   "description": "12 critical task(s) forecast to finish after baseline, e.g. 1.3.1 (2027-06-09 vs 2027-06-03), 5.1.1 (2027-03-01 vs 2027-02-24), 5.1.2 (2027-03-11 vs 2027-03-05).",
+   "category": "schedule",
+   "probability": 4,
+   "impact": 4,
+   "mitigation": "Daily 15-minute stand-ups focused only on critical tasks (1.3.1, 5.1.1, 5.1.2 and others), with blockers escalated the same day to the Project Manager or sponsor. Protect critical-path owners from interruptions and shift non-critical work, such as documentation and store assets, to whoever has spare capacity.",
+   "owner": "Project Manager",
+   "source": "critical_tasks_slipping",
+   "status": "open",
+   "evidence": "12 critical task(s) forecast to finish after baseline, e.g. 1.3.1 (2027-06-09 vs 2027-06-03), 5.1.1 (2027-03-01 vs 2027-02-24), 5.1.2 (2027-03-11 vs 2027-03-05).",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:milestone:Alpha: core user flows",
+   "title": "Milestone 'Alpha: core user flows' is late",
+   "description": "Target 2027-03-05, forecast 2027-03-11; 18/29 tasks done.",
+   "category": "schedule",
+   "probability": 4,
+   "impact": 3,
+   "mitigation": "Redefine Alpha as the thinnest end-to-end slice (SSO login, event feed, event detail, RSVP) and move 'My Events' polish and search filters into Beta. Ana and Ben agree the API contract for these flows this week, and the milestone is demoed to the sponsor by 2027-03-11.",
+   "owner": "Ben",
+   "source": "milestone_late",
+   "status": "open",
+   "evidence": "Target 2027-03-05, forecast 2027-03-11; 18/29 tasks done.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:milestone:Feature complete",
+   "title": "Milestone 'Feature complete' is late",
+   "description": "Target 2027-03-26, forecast 2027-04-05; 18/42 tasks done.",
+   "category": "schedule",
+   "probability": 4,
+   "impact": 3,
+   "mitigation": "Make a must-have/nice-to-have cut list with the sponsor by 2027-03-05 and lock scope after that point. Prioritize QR check-in, push reminders and the moderation queue as must-haves, and sequence Ana and Chloe on dashboard and API tasks so backend endpoints land before UI work begins.",
+   "owner": "Project Manager",
+   "source": "milestone_late",
+   "status": "open",
+   "evidence": "Target 2027-03-26, forecast 2027-04-05; 18/42 tasks done.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:milestone:UAT complete and store submission",
+   "title": "Milestone 'UAT complete and store submission' is late",
+   "description": "Target 2027-04-16, forecast 2027-04-21; 18/53 tasks done.",
+   "category": "schedule",
+   "probability": 4,
+   "impact": 3,
+   "mitigation": "Submit the first TestFlight and Google Play internal builds early, by 2027-03-26, to catch store policy issues, and prepare store listing assets and privacy text in parallel. Book UAT sessions with the sponsor and student-organization reps now with a 3-working-day feedback SLA, and reserve a buffer week for store review rejections.",
+   "owner": "Project Manager",
+   "source": "milestone_late",
+   "status": "open",
+   "evidence": "Target 2027-04-16, forecast 2027-04-21; 18/53 tasks done.",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "162063c2",
+   "title": "University SSO configuration delays or complexity",
+   "description": "The university IT team supplies SAML/OIDC metadata and test accounts late, or the configuration differs between the mobile app and the web dashboard (redirect URIs, attribute release, app-based login flows) -> login cannot be tested end to end -> every authenticated flow slips and the Alpha milestone is blocked.",
+   "category": "external",
+   "probability": 4,
+   "impact": 4,
+   "mitigation": "Confirm a named IT contact and the 2027-01-22 delivery date in writing, and escalate through the sponsor if it is missed. Build a mock OIDC provider so development can continue, and request the required attributes and redirect URIs for both mobile and web in a single request.",
+   "owner": "Ana",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "0f6de714",
+   "title": "FERPA and student privacy compliance gaps",
+   "description": "Student data (identity, RSVPs, attendance, push tokens) is collected or exported without a clear university-approved data policy -> privacy review blocks release or forces rework of the data model and CSV export -> launch delay or reduced features.",
+   "category": "security",
+   "probability": 3,
+   "impact": 4,
+   "mitigation": "Obtain the university privacy requirements in the first weeks and document a data inventory with minimal fields and retention rules. Restrict CSV export to the organizer role with audit logging, and have the sponsor's privacy officer review before UAT.",
+   "owner": "Project Manager",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "f5147b6e",
+   "title": "App Store and Google Play rejection",
+   "description": "Apple or Google rejects a submission (SSO-only login without a reviewer demo account, push notification permission wording, missing privacy labels, late client legal text) -> resubmission cycles of several days each -> release after 2027-04-30.",
+   "category": "external",
+   "probability": 3,
+   "impact": 4,
+   "mitigation": "Set up the developer accounts and request privacy policy and terms text from the client by 2027-02-15. Provide reviewer test credentials and a demo mode, complete privacy labels early, and ship an early TestFlight and internal track build to check policy compliance.",
+   "owner": "Ben",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "fc6953cd",
+   "title": "QR check-in reliability",
+   "description": "Camera permissions, poor lighting in event venues, duplicate scans or spotty connectivity cause QR codes to scan slowly or fail -> organizers cannot reliably mark attendance -> the key feature loses trust and attendance data is wrong.",
+   "category": "technical",
+   "probability": 3,
+   "impact": 3,
+   "mitigation": "Use short signed tokens with idempotent check-in handling, and provide manual lookup by name or student ID as a fallback. Test scanning on at least 3 phone models and in low-light conditions before UAT.",
+   "owner": "Chloe",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "61f93da9",
+   "title": "Push notification delivery and scheduling issues",
+   "description": "APNs/FCM credential setup, device token churn, time zone handling and OS-level notification permissions cause 24 h and 1 h reminders to be late, duplicated or missed -> students lose confidence in the app -> poor adoption.",
+   "category": "technical",
+   "probability": 3,
+   "impact": 3,
+   "mitigation": "Set up APNs keys and Firebase early, and build the reminder scheduler as an idempotent job with logging and retries. Handle event time changes and cancellations by rescheduling reminders, and test on real iOS and Android devices.",
+   "owner": "Ana",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "03193475",
+   "title": "Requirements churn from sponsor and student organizations",
+   "description": "Stakeholders request extra features (e.g. recurring events, social sharing, calendar sync, extra moderation rules) during design reviews and UAT -> unplanned work in a zero-slack plan -> further delays and budget overrun.",
+   "category": "scope",
+   "probability": 4,
+   "impact": 3,
+   "mitigation": "Get a signed scope baseline and change-control process: new requests are logged, estimated and traded off against existing scope by the sponsor. Maintain a post-launch backlog to capture deferred ideas.",
+   "owner": "Project Manager",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "703c76c2",
+   "title": "Stakeholder feedback and UAT availability",
+   "description": "Sponsor or student reps miss the 3-working-day feedback window, especially during university breaks or exam periods -> design and UAT approvals are delayed -> rework compressed into the final weeks.",
+   "category": "external",
+   "probability": 3,
+   "impact": 3,
+   "mitigation": "Schedule review and UAT sessions with fixed dates in the calendar now, and appoint a single sponsor decision-maker. Use a default-approval rule if no feedback arrives after 3 working days, and tell stakeholders about the key dates.",
+   "owner": "Project Sponsor",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "5995af89",
+   "title": "Moderation process not ready at launch",
+   "description": "Client staff are not trained or do not have defined moderation policies and staffing -> the queue backs up or inappropriate events are published -> student events are delayed or reputational issues arise.",
+   "category": "quality",
+   "probability": 3,
+   "impact": 3,
+   "mitigation": "Ask the client to name moderators and agree on rejection criteria by 2027-03-26. Run a training session and a dry run in UAT, and document a short moderation guide as part of the handover.",
+   "owner": "Project Sponsor",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "939931b9",
+   "title": "Budget overrun from late work and rework",
+   "description": "Schedule slippage, rework and extended effort beyond 2027-04-30 consume the fixed $60,000 budget including contingency -> no funds to finish or support the launch -> descoping or unpaid overrun.",
+   "category": "budget",
+   "probability": 3,
+   "impact": 4,
+   "mitigation": "Compute estimate-at-completion monthly using the SPI and cost data, and reserve the contingency for critical-path work only. Alert the sponsor if forecast spend exceeds 90% of budget, and agree trade-offs early.",
+   "owner": "Project Manager",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "af794a97",
+   "title": "Peak-load and environment readiness",
+   "description": "Event drops and reminder pushes create traffic spikes beyond the 500-concurrent-user sizing, or staging differs from production -> slow API responses, outages and last-minute infrastructure fixes -> a poor launch experience.",
+   "category": "technical",
+   "probability": 2,
+   "impact": 3,
+   "mitigation": "Run the load test on staging with a realistic profile (feed browsing, RSVP bursts, check-in surges) by mid-April, and add database indexes and caching where it is slow. Keep staging and production provisioned with the same scripts and monitor with basic alerts.",
+   "owner": "Ana",
+   "source": "llm",
+   "status": "open",
+   "evidence": "",
+   "updated": "2027-02-22"
+  },
+  {
+   "id": "R:milestone:Production launch and handover",
+   "title": "Milestone 'Production launch and handover' is late",
+   "description": "Target 2027-04-28, forecast 2027-06-09; 18/65 tasks done.",
+   "category": "schedule",
+   "probability": 4,
+   "impact": 3,
+   "mitigation": "The Project Manager should take the forecast of 2027-06-09 to the sponsor this week and get a decision before 2027-03-05 on a cut-down launch scope. Defer CSV export polish, notification preferences and advanced moderation (manage organizer accounts) to a post-launch phase, and ring-fence the critical path (SSO, RSVP, QR check-in, reminders, moderation queue basics). Freeze the staging release by 2027-04-09, hold a go/no-go review on 2027-04-14, and submit to the stores by 2027-04-16 so a rejection still leaves room before 2027-04-28.",
+   "owner": "Project Manager",
+   "source": "milestone_late",
+   "status": "open",
+   "evidence": "Target 2027-04-28, forecast 2027-06-09; 18/65 tasks done.",
+   "updated": "2027-02-22"
+  }
+ ],
+ "reports": [],
+ "created_at": "2026-11-18T14:16:26.327074",
+ "updated_at": "2026-11-19T12:40:15.653766"
+}

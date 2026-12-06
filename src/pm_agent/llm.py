@@ -42,12 +42,17 @@ class LLMError(RuntimeError):
         self.raw = raw  # last model output, for diagnosing validation failures
 
 
+class MissingAPIKey(LLMError):
+    """No OpenRouter key: AI features are off, everything else keeps working."""
+
+
 def client() -> OpenAI:
     global _client
     if _client is None:
         s = get_settings()
         if not s.api_key:
-            raise LLMError("OPENROUTER_API_KEY is not set (export it or put it in .env).")
+            raise MissingAPIKey("no OpenRouter API key configured (set OPENROUTER_API_KEY "
+                                "in .env or the Kubernetes Secret, then restart).")
         _client = OpenAI(api_key=s.api_key, base_url=s.base_url, max_retries=3,
                          default_headers={"X-Title": "PM-Agent"})
     return _client
@@ -103,9 +108,10 @@ def chat(messages: list[dict[str, Any]], *, model: str | None = None,
             STATS["cache_hits"] += 1
             return json.loads(slot.read_text())
 
+    c = client()  # outside the try: a missing key must not become a generic call failure
     t0 = time.monotonic()
     try:
-        resp = client().chat.completions.create(
+        resp = c.chat.completions.create(
             **body, extra_body={"usage": {"include": True}})
     except Exception as e:  # SDK already retried transient errors
         detail = _error_detail(e)
