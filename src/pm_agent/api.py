@@ -124,7 +124,7 @@ async def _llm_failed(_: Request, e: llm.LLMError):
 
 # ---------------------------------------------------------------- probes
 
-@app.get("/healthz", include_in_schema=False)
+@app.get("/health", include_in_schema=False)
 def healthz() -> dict[str, str]:
     """Liveness: the process answers. No I/O, so a DB outage never restarts pods."""
     return {"status": "ok"}
