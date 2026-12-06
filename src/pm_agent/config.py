@@ -12,6 +12,9 @@ load_dotenv()
 # 90% first-pass validity in the evals (evals/results/2026-11-19/summary.md).
 DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
 
+# Repo root in a checkout, /app in the container (code stays at <root>/src).
+ROOT = Path(__file__).resolve().parents[2]
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -21,6 +24,10 @@ class Settings:
     db_path: Path
     log_path: Path
     cache_dir: Path
+    # Postgres when set (password via PGPASSWORD, not the URL); SQLite otherwise.
+    database_url: str
+    seed_demo: bool
+    seed_file: Path
 
 
 def get_settings() -> Settings:
@@ -32,4 +39,8 @@ def get_settings() -> Settings:
         db_path=Path(os.environ.get("PM_DB", data_dir / "pm.db")),
         log_path=Path(os.environ.get("PM_LLM_LOG", data_dir / "llm_calls.jsonl")),
         cache_dir=data_dir / "cache",
+        database_url=os.environ.get("DATABASE_URL", ""),
+        seed_demo=os.environ.get("PM_SEED_DEMO") == "1",
+        seed_file=Path(os.environ.get("PM_SEED_FILE",
+                                      ROOT / "examples" / "campus_events_project.json")),
     )

@@ -10,6 +10,10 @@ def isolated_data_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("PM_DATA_DIR", str(tmp_path))
     monkeypatch.delenv("PM_DB", raising=False)
     monkeypatch.delenv("PM_LLM_LOG", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("PM_SEED_DEMO", raising=False)
+    monkeypatch.delenv("PM_SEED_FILE", raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
 
 
 @pytest.fixture
