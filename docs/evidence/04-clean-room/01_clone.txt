@@ -1,0 +1,23 @@
+# captured 2026-12-07 11:23:06 CST · clean clone · cwd: cleanroom
+$ git clone https://github.com/Jojo174code/waypoint-devops.git && cd waypoint-devops && git log --oneline -1 && ls
+Cloning into 'waypoint-devops'...
+caacc7d chore(release): deploy 0.1.1 (#11)
+Dockerfile
+docs
+evals
+examples
+k8s
+kind-config.yaml
+Makefile
+PLAN.md
+prompts
+PROMPTS.md
+pyproject.toml
+README.md
+REPORT.md
+scripts
+src
+tests
+uv.lock
+web
+# exit code: 0
