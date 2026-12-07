@@ -1,0 +1,464 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/josiahrhodes/Code/School/waypoint-devops
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 87 items / 1 deselected / 86 selected
+
+tests/test_agent.py ....                                                 [  4%]
+tests/test_api.py ......                                                 [ 11%]
+tests/test_core.py ........                                              [ 20%]
+tests/test_design.py ....                                                [ 25%]
+tests/test_ops.py FFFFF.                                                 [ 32%]
+tests/test_planning.py .........                                         [ 43%]
+tests/test_resources.py ...........                                      [ 55%]
+tests/test_risks_reporting.py ......                                     [ 62%]
+tests/test_scheduling.py .......                                         [ 70%]
+tests/test_store_contract.py .E.E.E.E.EFEFE                              [ 87%]
+tests/test_tracking.py ...........                                       [100%]
+
+==================================== ERRORS ====================================
+__ ERROR at setup of test_save_get_round_trips_including_datetimes[postgres] ___
+
+request = <SubRequest 'store' for <Function test_save_get_round_trips_including_datetimes[postgres]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1063386e0>
+
+    @pytest.fixture(params=["sqlite", "postgres"])
+    def store(request, monkeypatch):
+        if request.param == "postgres":
+            url = os.environ.get("TEST_DATABASE_URL")
+            if not url:
+                pytest.skip("TEST_DATABASE_URL not set")
+            monkeypatch.setenv("DATABASE_URL", url)
+            # Planned module-level set of URLs whose schema is already created.
+>           pg_ready = store_mod._pg_ready
+                       ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'pm_agent.store' has no attribute '_pg_ready'
+
+tests/test_store_contract.py:29: AttributeError
+____ ERROR at setup of test_list_returns_str_tuples_newest_first[postgres] _____
+
+request = <SubRequest 'store' for <Function test_list_returns_str_tuples_newest_first[postgres]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106ca39e0>
+
+    @pytest.fixture(params=["sqlite", "postgres"])
+    def store(request, monkeypatch):
+        if request.param == "postgres":
+            url = os.environ.get("TEST_DATABASE_URL")
+            if not url:
+                pytest.skip("TEST_DATABASE_URL not set")
+            monkeypatch.setenv("DATABASE_URL", url)
+            # Planned module-level set of URLs whose schema is already created.
+>           pg_ready = store_mod._pg_ready
+                       ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'pm_agent.store' has no attribute '_pg_ready'
+
+tests/test_store_contract.py:29: AttributeError
+__________ ERROR at setup of test_delete_cascades_snapshots[postgres] __________
+
+request = <SubRequest 'store' for <Function test_delete_cascades_snapshots[postgres]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106cfc350>
+
+    @pytest.fixture(params=["sqlite", "postgres"])
+    def store(request, monkeypatch):
+        if request.param == "postgres":
+            url = os.environ.get("TEST_DATABASE_URL")
+            if not url:
+                pytest.skip("TEST_DATABASE_URL not set")
+            monkeypatch.setenv("DATABASE_URL", url)
+            # Planned module-level set of URLs whose schema is already created.
+>           pg_ready = store_mod._pg_ready
+                       ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'pm_agent.store' has no attribute '_pg_ready'
+
+tests/test_store_contract.py:29: AttributeError
+_ ERROR at setup of test_snapshots_oldest_first_with_datetime_and_label[postgres] _
+
+request = <SubRequest 'store' for <Function test_snapshots_oldest_first_with_datetime_and_label[postgres]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106cfce60>
+
+    @pytest.fixture(params=["sqlite", "postgres"])
+    def store(request, monkeypatch):
+        if request.param == "postgres":
+            url = os.environ.get("TEST_DATABASE_URL")
+            if not url:
+                pytest.skip("TEST_DATABASE_URL not set")
+            monkeypatch.setenv("DATABASE_URL", url)
+            # Planned module-level set of URLs whose schema is already created.
+>           pg_ready = store_mod._pg_ready
+                       ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'pm_agent.store' has no attribute '_pg_ready'
+
+tests/test_store_contract.py:29: AttributeError
+_______ ERROR at setup of test_get_missing_id_raises_key_error[postgres] _______
+
+request = <SubRequest 'store' for <Function test_get_missing_id_raises_key_error[postgres]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106ca3830>
+
+    @pytest.fixture(params=["sqlite", "postgres"])
+    def store(request, monkeypatch):
+        if request.param == "postgres":
+            url = os.environ.get("TEST_DATABASE_URL")
+            if not url:
+                pytest.skip("TEST_DATABASE_URL not set")
+            monkeypatch.setenv("DATABASE_URL", url)
+            # Planned module-level set of URLs whose schema is already created.
+>           pg_ready = store_mod._pg_ready
+                       ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'pm_agent.store' has no attribute '_pg_ready'
+
+tests/test_store_contract.py:29: AttributeError
+_______ ERROR at setup of test_insert_if_absent_is_idempotent[postgres] ________
+
+request = <SubRequest 'store' for <Function test_insert_if_absent_is_idempotent[postgres]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106cff560>
+
+    @pytest.fixture(params=["sqlite", "postgres"])
+    def store(request, monkeypatch):
+        if request.param == "postgres":
+            url = os.environ.get("TEST_DATABASE_URL")
+            if not url:
+                pytest.skip("TEST_DATABASE_URL not set")
+            monkeypatch.setenv("DATABASE_URL", url)
+            # Planned module-level set of URLs whose schema is already created.
+>           pg_ready = store_mod._pg_ready
+                       ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'pm_agent.store' has no attribute '_pg_ready'
+
+tests/test_store_contract.py:29: AttributeError
+_ ERROR at setup of test_concurrent_store_init_and_insert_yield_one_row[postgres] _
+
+request = <SubRequest 'store' for <Function test_concurrent_store_init_and_insert_yield_one_row[postgres]>>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106cfe5d0>
+
+    @pytest.fixture(params=["sqlite", "postgres"])
+    def store(request, monkeypatch):
+        if request.param == "postgres":
+            url = os.environ.get("TEST_DATABASE_URL")
+            if not url:
+                pytest.skip("TEST_DATABASE_URL not set")
+            monkeypatch.setenv("DATABASE_URL", url)
+            # Planned module-level set of URLs whose schema is already created.
+>           pg_ready = store_mod._pg_ready
+                       ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'pm_agent.store' has no attribute '_pg_ready'
+
+tests/test_store_contract.py:29: AttributeError
+=================================== FAILURES ===================================
+__________________ test_healthz_ok_even_when_store_is_broken ___________________
+
+client = <starlette.testclient.TestClient object at 0x1062d2e10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1062d27b0>
+
+    def test_healthz_ok_even_when_store_is_broken(client, monkeypatch):
+        def boom(*a, **k):
+            raise RuntimeError("db down")
+        monkeypatch.setattr(api, "Store", boom)
+        r = client.get("/healthz")
+>       assert r.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_ops.py:34: AssertionError
+___________________________ test_ready_ok_on_sqlite ____________________________
+
+client = <starlette.testclient.TestClient object at 0x1062d1af0>
+
+    def test_ready_ok_on_sqlite(client):
+>       assert client.get("/ready").status_code == 200
+E       AssertionError: assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = get('/ready')
+E        +      where get = <starlette.testclient.TestClient object at 0x1062d1af0>.get
+
+tests/test_ops.py:38: AssertionError
+_______ test_ready_503_on_unreachable_postgres_without_leaking_password ________
+
+client = <starlette.testclient.TestClient object at 0x1062d2720>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1062d3770>
+
+    def test_ready_503_on_unreachable_postgres_without_leaking_password(client, monkeypatch):
+        monkeypatch.setenv("DATABASE_URL", "postgresql://u:s3cret@127.0.0.1:1/x")
+        r = client.get("/ready")
+>       assert r.status_code == 503
+E       assert 404 == 503
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_ops.py:44: AssertionError
+_____________ test_seed_is_idempotent_across_calls_and_flag_resets _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1062d2cf0>
+
+    def test_seed_is_idempotent_across_calls_and_flag_resets(monkeypatch):
+        monkeypatch.setenv("PM_SEED_DEMO", "1")
+        monkeypatch.setenv("PM_SEED_FILE", str(FIXTURE))
+>       api._ensure_seeded()
+        ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pm_agent.api' has no attribute '_ensure_seeded'
+
+tests/test_ops.py:51: AttributeError
+______________ test_missing_key_returns_503_and_app_stays_healthy ______________
+
+messages = [{'role': 'system', 'content': 'You are an experienced, PMI-trained software project manager. You plan small-to-medium... and its main data flow.\n\nReturn one JSON object: {"summary": "...", "components": [...], "connections": [...]}.\n'}]
+model = 'anthropic/claude-haiku-5.5', tools = None, temperature = 0.2
+max_tokens = 6000
+response_format = {'type': 'json_schema', 'json_schema': {'name': 'DesignDraft', 'strict': False, 'schema': {'$defs': {'ComponentKind': ...gnConnection'}, 'title': 'Connections', 'type': 'array'}}, 'required': ['summary', 'components', 'connections'], ...}}}
+cache = False, tag = 'system_design'
+
+    def chat(messages: list[dict[str, Any]], *, model: str | None = None,
+             tools: list[dict[str, Any]] | None = None, temperature: float = 0.2,
+             max_tokens: int = 4000, response_format: dict[str, Any] | None = None,
+             cache: bool = False, tag: str = "") -> dict[str, Any]:
+        """One completion. Returns the assistant message as a plain dict
+        ({"role", "content", "tool_calls"?})."""
+        model = model or get_settings().model
+        body: dict[str, Any] = {"model": model, "messages": messages,
+                                "temperature": temperature, "max_tokens": max_tokens}
+        if tools:
+            body["tools"] = tools
+        if response_format:
+            body["response_format"] = response_format
+    
+        slot = None
+        if cache:
+            key = hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()
+            slot = get_settings().cache_dir / f"{key}.json"
+            if slot.exists():
+                STATS["cache_hits"] += 1
+                return json.loads(slot.read_text())
+    
+        t0 = time.monotonic()
+        try:
+>           resp = client().chat.completions.create(
+                   ^^^^^^^^
+                **body, extra_body={"usage": {"include": True}})
+
+src/pm_agent/llm.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def client() -> OpenAI:
+        global _client
+        if _client is None:
+            s = get_settings()
+            if not s.api_key:
+>               raise LLMError("OPENROUTER_API_KEY is not set (export it or put it in .env).")
+E               pm_agent.llm.LLMError: OPENROUTER_API_KEY is not set (export it or put it in .env).
+
+src/pm_agent/llm.py:50: LLMError
+
+The above exception was the direct cause of the following exception:
+
+client = <starlette.testclient.TestClient object at 0x1062d3f50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1062d0140>
+project_input = ProjectInput(name='Campus Events App', description='Mobile app for students to discover and RSVP to campus events.', b...l'], hours_per_week=40), Member(name='Ben', role='Mobile', skills=['react-native'], hours_per_week=30.0)], holidays=[])
+
+    def test_missing_key_returns_503_and_app_stays_healthy(client, monkeypatch, project_input):
+        monkeypatch.setattr(llm, "_client", None)
+        p = Project(input=project_input)
+        Store().save(p)
+>       r = client.post(f"/api/projects/{p.id}/design", json={})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ops.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/httpx2/_client.py:1198: in post
+    return self.request(
+.venv/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+.venv/lib/python3.12/site-packages/httpx2/_client.py:791: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_client.py:988: in send
+    raise exc
+.venv/lib/python3.12/site-packages/httpx2/_client.py:982: in send
+    response.read()
+.venv/lib/python3.12/site-packages/httpx2/_models.py:890: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx2/_models.py:906: in iter_bytes
+    for raw_bytes in self.iter_raw():
+.venv/lib/python3.12/site-packages/httpx2/_models.py:961: in iter_raw
+    for raw_stream_bytes in self.stream:
+.venv/lib/python3.12/site-packages/httpx2/_client.py:138: in __iter__
+    yield from self._stream
+.venv/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+.venv/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:2929: in app
+    await route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1375: in handle
+    await super().handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/routing.py:289: in handle
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:175: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:161: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/fastapi/routing.py:762: in app
+    raw_response = await run_endpoint_function(
+.venv/lib/python3.12/site-packages/fastapi/routing.py:383: in run_endpoint_function
+    return await run_in_threadpool(
+.venv/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/pm_agent/api.py:337: in create_design
+    d = generate_design(p, model=body.model)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/pm_agent/design.py:75: in generate_design
+    d = llm.structured(messages, DesignDraft, model=model, cache=cache, tag="system_design",
+src/pm_agent/llm.py:231: in structured
+    return structured_with_issues(messages, schema, model=model, retries=retries, cache=cache,
+src/pm_agent/llm.py:192: in structured_with_issues
+    msg = chat(convo, model=model, response_format=rf, cache=cache and attempt == 0,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+messages = [{'role': 'system', 'content': 'You are an experienced, PMI-trained software project manager. You plan small-to-medium... and its main data flow.\n\nReturn one JSON object: {"summary": "...", "components": [...], "connections": [...]}.\n'}]
+model = 'anthropic/claude-haiku-5.5', tools = None, temperature = 0.2
+max_tokens = 6000
+response_format = {'type': 'json_schema', 'json_schema': {'name': 'DesignDraft', 'strict': False, 'schema': {'$defs': {'ComponentKind': ...gnConnection'}, 'title': 'Connections', 'type': 'array'}}, 'required': ['summary', 'components', 'connections'], ...}}}
+cache = False, tag = 'system_design'
+
+    def chat(messages: list[dict[str, Any]], *, model: str | None = None,
+             tools: list[dict[str, Any]] | None = None, temperature: float = 0.2,
+             max_tokens: int = 4000, response_format: dict[str, Any] | None = None,
+             cache: bool = False, tag: str = "") -> dict[str, Any]:
+        """One completion. Returns the assistant message as a plain dict
+        ({"role", "content", "tool_calls"?})."""
+        model = model or get_settings().model
+        body: dict[str, Any] = {"model": model, "messages": messages,
+                                "temperature": temperature, "max_tokens": max_tokens}
+        if tools:
+            body["tools"] = tools
+        if response_format:
+            body["response_format"] = response_format
+    
+        slot = None
+        if cache:
+            key = hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()
+            slot = get_settings().cache_dir / f"{key}.json"
+            if slot.exists():
+                STATS["cache_hits"] += 1
+                return json.loads(slot.read_text())
+    
+        t0 = time.monotonic()
+        try:
+            resp = client().chat.completions.create(
+                **body, extra_body={"usage": {"include": True}})
+        except Exception as e:  # SDK already retried transient errors
+            detail = _error_detail(e)
+            _log({"ts": time.time(), "tag": tag, "model": model, "error": detail[:1000]})
+>           raise LLMError(f"OpenRouter call failed ({model}): {detail}") from e
+E           pm_agent.llm.LLMError: OpenRouter call failed (anthropic/claude-haiku-5.5): OPENROUTER_API_KEY is not set (export it or put it in .env).
+
+src/pm_agent/llm.py:113: LLMError
+_________________ test_insert_if_absent_is_idempotent[sqlite] __________________
+
+store = <pm_agent.store.Store object at 0x1069ca660>
+project_input = ProjectInput(name='Campus Events App', description='Mobile app for students to discover and RSVP to campus events.', b...l'], hours_per_week=40), Member(name='Ben', role='Mobile', skills=['react-native'], hours_per_week=30.0)], holidays=[])
+
+    def test_insert_if_absent_is_idempotent(store, project_input):
+        p = _project(project_input)
+>       assert store.insert_if_absent(p) is True
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Store' object has no attribute 'insert_if_absent'
+
+tests/test_store_contract.py:89: AttributeError
+_________ test_concurrent_store_init_and_insert_yield_one_row[sqlite] __________
+
+store = <pm_agent.store.Store object at 0x106cfd730>
+project_input = ProjectInput(name='Campus Events App', description='Mobile app for students to discover and RSVP to campus events.', b...l'], hours_per_week=40), Member(name='Ben', role='Mobile', skills=['react-native'], hours_per_week=30.0)], holidays=[])
+
+    def test_concurrent_store_init_and_insert_yield_one_row(store, project_input):
+        p = _project(project_input)
+        if os.environ.get("DATABASE_URL"):
+            store_mod._pg_ready.clear()  # force both threads through schema init
+        barrier = threading.Barrier(2)
+        results, errors = [], []
+    
+        def worker():
+            try:
+                barrier.wait(timeout=5)
+                results.append(Store().insert_if_absent(p))
+            except Exception as e:  # noqa: BLE001
+                errors.append(e)
+    
+        threads = [threading.Thread(target=worker) for _ in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=30)
+>       assert errors == []
+E       assert [AttributeErr..._if_absent'")] == []
+E         
+E         Left contains 2 more items, first extra item: AttributeError("'Store' object has no attribute 'insert_if_absent'")
+E         Use -v to get more diff
+
+tests/test_store_contract.py:113: AssertionError
+=========================== short test summary info ============================
+ERROR tests/test_store_contract.py::test_save_get_round_trips_including_datetimes[postgres]
+ERROR tests/test_store_contract.py::test_list_returns_str_tuples_newest_first[postgres]
+ERROR tests/test_store_contract.py::test_delete_cascades_snapshots[postgres]
+ERROR tests/test_store_contract.py::test_snapshots_oldest_first_with_datetime_and_label[postgres]
+ERROR tests/test_store_contract.py::test_get_missing_id_raises_key_error[postgres]
+ERROR tests/test_store_contract.py::test_insert_if_absent_is_idempotent[postgres]
+ERROR tests/test_store_contract.py::test_concurrent_store_init_and_insert_yield_one_row[postgres]
+FAILED tests/test_ops.py::test_healthz_ok_even_when_store_is_broken - assert ...
+FAILED tests/test_ops.py::test_ready_ok_on_sqlite - AssertionError: assert 40...
+FAILED tests/test_ops.py::test_ready_503_on_unreachable_postgres_without_leaking_password
+FAILED tests/test_ops.py::test_seed_is_idempotent_across_calls_and_flag_resets
+FAILED tests/test_ops.py::test_missing_key_returns_503_and_app_stays_healthy
+FAILED tests/test_store_contract.py::test_insert_if_absent_is_idempotent[sqlite]
+FAILED tests/test_store_contract.py::test_concurrent_store_init_and_insert_yield_one_row[sqlite]
+============= 7 failed, 72 passed, 1 deselected, 7 errors in 1.33s =============

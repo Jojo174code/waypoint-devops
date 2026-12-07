@@ -1,0 +1,11 @@
+# captured 2026-12-06 14:47:40 CST · kubectl context: kind-devops-final
+$ gh pr view 6 --json title,state,mergeStateStatus --jq '.title, .state, "mergeStateStatus: " + .mergeStateStatus'; gh pr checks 6; gh pr merge 6 --squash
+[evidence] outdated base image python:3.12.0-slim (do not merge)
+OPEN
+mergeStateStatus: BLOCKED
+scan	fail	1m28s	https://github.com/Jojo174code/waypoint-devops/actions/runs/47699596496/job/146240363367	
+test	pass	18s	https://github.com/Jojo174code/waypoint-devops/actions/runs/47699596496/job/146240363121	
+X Pull request Jojo174code/waypoint-devops#6 is not mergeable: the base branch policy prohibits the merge.
+To have the pull request merged after all the requirements have been met, add the `--auto` flag.
+To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+# exit code: 1

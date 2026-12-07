@@ -1,0 +1,8 @@
+# captured 2026-12-06 15:01:49 CST · kubectl context: kind-devops-final
+$ kubectl get nodes; kubectl get storageclass; kubectl version | tail -1
+NAME                         STATUS   ROLES           AGE    VERSION
+devops-final-control-plane   Ready    control-plane   108s   v1.37.0
+NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  103s
+Server Version: v1.37.0
+# exit code: 0

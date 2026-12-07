@@ -1,0 +1,15 @@
+# captured 2026-12-06 14:39:49 CST · kubectl context: kind-devops-final
+$ gh run view 47698937651 --log-failed | sed -E 's/^[^\t]*\t[^\t]*\t[0-9TZ:.-]+ //' | grep -E 'FAILED|assert|Error|passed|failed' | head -20
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9261047Z             raise RuntimeError("db down")
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9261964Z >       assert r.status_code == 200
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9262226Z E       assert 404 == 200
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9262866Z tests/test_ops.py:42: AssertionError
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9269059Z         assert r.status_code == 503
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9269430Z         assert "no OpenRouter API key configured" in r.json()["detail"]
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9269836Z >       assert client.get("/healthz").status_code == 200
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9270164Z E       AssertionError: assert 404 == 200
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9271826Z tests/test_ops.py:74: AssertionError
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9272721Z FAILED tests/test_ops.py::test_healthz_ok_even_when_store_is_broken - assert 404 == 200
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9273743Z FAILED tests/test_ops.py::test_missing_key_returns_503_and_app_stays_healthy - AssertionError: assert 404 == 200
+test	Test (SQLite suite + Store contract on Postgres)	2026-12-06T20:39:18.9275525Z ================= 2 failed, 106 passed, 1 deselected in 2.94s ==================
+# exit code: 0

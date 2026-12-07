@@ -1,0 +1,7 @@
+# captured 2026-12-06 14:47:36 CST · kubectl context: kind-devops-final
+$ gh run view 47699596496 --log-failed | cut -f3- | sed -E 's/^[0-9T:.-]+Z //' | grep -E 'Total:|CRITICAL|exit code|Process completed' | head -24
+  "$TRIVY_IMAGE" image --exit-code 1 --severity CRITICAL --ignore-unfixed waypoint:ci
+Total: 13 (CRITICAL: 13)
+│ libexpat1        │ CVE-2024-45491 │ CRITICAL │ fixed  │ 2.5.0-1           │ 2.5.0-1+deb12u1  │ libexpat: Integer Overflow or Wraparound                   │
+##[error]Process completed with exit code 1.
+# exit code: 0
