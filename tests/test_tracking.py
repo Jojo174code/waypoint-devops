@@ -149,3 +149,66 @@ def test_final_milestone_covers_all_tasks(project):
     ms = {m.name: m for m in milestone_status(project, date(2026, 12, 2))}
     assert ms["Launch"].tasks_total == 4
     assert ms["Launch"].forecast == date(2026, 12, 16) and ms["Launch"].status == "late"
+
+
+def test_progress_ahead_of_plan_all_done_same_day(project_input):
+    """Finished predecessors must not get negative late dates (regression)."""
+    from pm_agent.models import Member
+    project_input = project_input.model_copy(update={
+        "start_date": date(2026, 12, 7), "end_date": date(2026, 12, 12),
+        "team": [Member(name="Ana", role="r", skills=[])]})
+    p = Project(input=project_input,
+                tasks=[T("1.1", 1), T("2.1", 1, "1.1"), T("3.1", 1, "2.1"), T("4.1", 1, "3.1")])
+    schedule_project(p)
+    set_baseline(p)
+    d = date(2026, 12, 7)
+    for tid in ("1.1", "2.1", "3.1"):
+        t = p.task(tid)
+        t.status, t.percent_complete, t.actual_start, t.actual_finish = TaskStatus.done, 100, d, d
+    t4 = p.task("4.1")
+    t4.status, t4.percent_complete, t4.actual_start = TaskStatus.in_progress, 70, d
+    s = summarize(p, date(2026, 12, 8))
+    for tid in ("1.1", "2.1", "3.1"):
+        t = p.task(tid)
+        assert (t.late_start, t.late_finish, t.total_float) == (d, d, 0)
+    assert p.schedule.critical_path == ["4.1"]
+    assert s.slip_workdays <= 0
+
+
+def test_started_successor_does_not_push_unstarted_predecessors_negative(project_input):
+    """A started successor pinned at day 0 must not force late dates below zero (regression)."""
+    from pm_agent.models import Member
+    project_input = project_input.model_copy(update={
+        "start_date": date(2026, 12, 7), "end_date": date(2026, 12, 12),
+        "team": [Member(name="Ana", role="r", skills=[])]})
+    p = Project(input=project_input,
+                tasks=[T("1.1", 1), T("2.1", 1, "1.1"), T("3.1", 1, "2.1"), T("4.1", 1, "3.1")])
+    schedule_project(p)
+    set_baseline(p)
+    t4 = p.task("4.1")
+    t4.status, t4.actual_start = TaskStatus.in_progress, date(2026, 12, 6)
+    summarize(p, date(2026, 12, 8))
+    start = p.schedule.start
+    for t in p.tasks:
+        assert t.late_start is not None and t.late_start >= start
+
+
+def test_finished_tasks_are_not_shown_as_critical(project_input):
+    """Done tasks have zero float after the fix; charts must not flag them critical."""
+    from pm_agent.gantt import mermaid
+    from pm_agent.models import Member
+    from pm_agent.scheduling import schedule_markdown
+    project_input = project_input.model_copy(update={
+        "start_date": date(2026, 12, 1), "end_date": date(2026, 12, 31),
+        "team": [Member(name="Ana", role="r", skills=[])]})
+    p = Project(input=project_input, tasks=[T("1", 1), T("2", 1, "1"), T("3", 6)])
+    schedule_project(p)
+    set_baseline(p)
+    t1 = p.task("1")
+    t1.status, t1.percent_complete = TaskStatus.done, 100
+    t1.actual_start = t1.actual_finish = date(2026, 12, 1)
+    summarize(p, date(2026, 12, 3))
+    assert p.schedule.critical_path == ["3"]
+    line = next(ln for ln in mermaid(p).splitlines() if ":done" in ln)
+    assert "crit" not in line
+    assert "| **1** |" not in schedule_markdown(p)
