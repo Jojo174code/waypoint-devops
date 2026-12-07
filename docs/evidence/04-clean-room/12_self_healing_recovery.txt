@@ -1,0 +1,23 @@
+# captured 2026-12-07 11:32:35 CST · clean clone · cwd: waypoint-devops
+$ make recover
+scripts/verify-recovery.sh
+
+== Cluster state (17:32:37Z)
+NAME                            READY   STATUS    RESTARTS   AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
+pod/postgres-0                  1/1     Running   0          5m21s   10.244.0.8   devops-final-control-plane   <none>           <none>
+pod/waypoint-577c6896f7-6gfqw   1/1     Running   0          5m21s   10.244.0.4   devops-final-control-plane   <none>           <none>
+pod/waypoint-577c6896f7-qk8c8   1/1     Running   0          5m22s   10.244.0.5   devops-final-control-plane   <none>           <none>
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-319d1c23-5037-4163-bd7b-a34b9247b719   1Gi        RWO            standard       <unset>                 5m22s   Filesystem
+
+== Create a project (copy of the seeded demo) (17:32:39Z)
+created project 99b5752f (recovery-check-20261207173239)
+
+== Delete one app pod while polling /healthz through the Service (17:32:39Z)
+pod serving this client: waypoint-577c6896f7-qk8c8
+pod "waypoint-577c6896f7-qk8c8" deleted from waypoint namespace
+deleted waypoint-577c6896f7-qk8c8; /healthz during replacement: 24 ok, 16 failed
+FAIL: the Service refused or dropped requests while a pod was replaced
+make: *** [recover] Error 1
+# exit code: 2

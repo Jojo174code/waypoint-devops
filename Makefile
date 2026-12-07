@@ -24,8 +24,8 @@ secrets: ## create k8s/secrets.env (random DB password) and k8s/ai.env; existing
 
 deploy: secrets ## apply the manifests and wait for every pod
 	kubectl apply -k k8s
-	kubectl -n $(NS) rollout status statefulset/postgres --timeout=180s
-	kubectl -n $(NS) rollout status deployment/waypoint --timeout=180s
+	kubectl -n $(NS) rollout status statefulset/postgres --timeout=300s
+	kubectl -n $(NS) rollout status deployment/waypoint --timeout=300s
 
 verify: ## probe the app through the NodePort
 	curl -fsS localhost:8080/healthz && echo

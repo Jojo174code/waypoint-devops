@@ -1,0 +1,17 @@
+# captured 2026-12-07 11:31:33 CST · clean clone · cwd: waypoint-devops
+$ kubectl -n waypoint get pods,svc,pvc; echo; kubectl -n waypoint get deploy waypoint -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/postgres-0                  1/1     Running   0          4m17s
+pod/waypoint-577c6896f7-6gfqw   1/1     Running   0          4m17s
+pod/waypoint-577c6896f7-qk8c8   1/1     Running   0          4m18s
+
+NAME                        TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/postgres            ClusterIP   None           <none>        5432/TCP       4m21s
+service/waypoint            ClusterIP   10.96.236.76   <none>        80/TCP         4m21s
+service/waypoint-nodeport   NodePort    10.96.11.180   <none>        80:30080/TCP   4m21s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-319d1c23-5037-4163-bd7b-a34b9247b719   1Gi        RWO            standard       <unset>                 4m18s
+
+ghcr.io/jojo174code/waypoint-devops:0.1.1
+# exit code: 0

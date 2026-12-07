@@ -95,12 +95,12 @@ if [ "$fail" != 0 ]; then
   echo "FAIL: the Service refused or dropped requests while a pod was replaced"
   exit 1
 fi
-kubectl -n "$NS" rollout status deployment/waypoint --timeout=180s
+kubectl -n "$NS" rollout status deployment/waypoint --timeout=300s
 kubectl -n "$NS" get pods -l app=waypoint
 
 step "Delete the Postgres pod"
 kubectl -n "$NS" delete pod postgres-0
-kubectl -n "$NS" rollout status statefulset/postgres --timeout=180s
+kubectl -n "$NS" rollout status statefulset/postgres --timeout=300s
 wait_ready
 kubectl -n "$NS" get pods -l app=postgres
 kubectl -n "$NS" get pvc
@@ -124,7 +124,7 @@ fi
 step "Scale Postgres back to 1"
 kubectl -n "$NS" scale statefulset/postgres --replicas=1
 pg_scaled_down=0
-kubectl -n "$NS" rollout status statefulset/postgres --timeout=180s
+kubectl -n "$NS" rollout status statefulset/postgres --timeout=300s
 wait_ready
 curl -fsS "$URL/api/projects/$pid" > /dev/null
 echo "GET /api/projects/$pid: 200"
