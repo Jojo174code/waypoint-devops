@@ -73,7 +73,7 @@ cluster.
 4. Apply the manifests. This creates the `waypoint` namespace, the ConfigMap,
    the generated Secrets, both Services, the Deployment, the StatefulSet and the
    NetworkPolicy. The app image is pulled from
-   `ghcr.io/jojo174code/waypoint-devops:0.1.0`.
+   `ghcr.io/jojo174code/waypoint-devops:0.1.1`.
 
    ```bash
    kubectl apply -k k8s/
@@ -166,7 +166,7 @@ seeded demo project.
 
 ## Offline fallback (no registry access)
 
-The manifests pull `ghcr.io/jojo174code/waypoint-devops:0.1.0`. If that pull
+The manifests pull `ghcr.io/jojo174code/waypoint-devops:0.1.1`. If that pull
 fails, build the image locally and load it into the kind node:
 
 ```bash
@@ -193,7 +193,7 @@ data. The local files `k8s/secrets.env` and `k8s/ai.env` are kept.
 
 - **`ImagePullBackOff`.** Run `kubectl -n waypoint describe pod <pod-name>` and
   read the Events section. Check that the tag exists with
-  `docker manifest inspect ghcr.io/jojo174code/waypoint-devops:0.1.0`. If the
+  `docker manifest inspect ghcr.io/jojo174code/waypoint-devops:0.1.1`. If the
   registry is unreachable, use the offline fallback above.
 - **`data-postgres-0` stays `Pending`.** The StorageClass uses
   `WaitForFirstConsumer`, so the claim stays Pending until `postgres-0` is
