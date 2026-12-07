@@ -1,7 +1,7 @@
 # Waypoint on a local kind cluster. Typical run: make up deploy verify
 CLUSTER ?= devops-final
 # Keep this tag equal to images.newTag in k8s/kustomization.yaml (`make lint` checks it).
-IMAGE   ?= ghcr.io/jojo174code/waypoint-devops:0.1.0
+IMAGE   ?= ghcr.io/jojo174code/waypoint-devops:0.1.1
 NS      ?= waypoint
 
 .PHONY: up secrets deploy verify load recover lint test down
