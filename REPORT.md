@@ -62,13 +62,13 @@ flowchart LR
   M -->|a check failed| X[Refused by branch protection]
   T --> P[publish, push events only]
   S --> P
-  P --> R[ghcr.io image: sha-SHORT, plus 0.1.0 and 0.1 on a v0.1.0 tag]
-  R --> K[kind pulls 0.1.0]
+  P --> R[ghcr.io image: sha-SHORT, plus X.Y.Z and X.Y on a vX.Y.Z tag]
+  R --> K[kind pulls 0.1.1]
 ```
 
 `test` and `scan` run on every pull request and on every push to `main` or a `v*` tag. `publish` needs both and runs only on pushes. Branch protection on `main` requires both checks, applies to administrators and blocks force pushes.
 
-`publish` builds linux/amd64 and linux/arm64 and pushes to `ghcr.io/jojo174code/waypoint-devops`. Each push to `main` adds `sha-<short SHA>`. The `v0.1.0` tag adds `0.1.0` and `0.1`. The package is public, and an unauthenticated `docker pull` of a `sha-` tag succeeds (`docs/evidence/02-ci/08_ghcr_anonymous_pull.txt`).
+`publish` builds linux/amd64 and linux/arm64 and pushes to `ghcr.io/jojo174code/waypoint-devops`. Each push to `main` adds `sha-<short SHA>`. The `v0.1.0` tag added `0.1.0` and `0.1`; `v0.1.1` (the scheduler fix from PR #9) added `0.1.1`, which the manifests deploy. The package is public, and an unauthenticated `docker pull` of a `sha-` tag succeeds (`docs/evidence/02-ci/08_ghcr_anonymous_pull.txt`).
 
 ## 3. Engineering trade-offs
 
