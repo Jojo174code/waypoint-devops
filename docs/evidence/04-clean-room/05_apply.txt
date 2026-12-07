@@ -1,0 +1,13 @@
+# captured 2026-12-07 11:26:48 CST · clean clone · cwd: waypoint-devops
+$ kubectl apply -k k8s/
+namespace/waypoint created
+configmap/waypoint-config created
+secret/waypoint-ai-4mm2487ccf created
+secret/waypoint-secrets-b68mkt29m2 created
+service/postgres created
+service/waypoint created
+service/waypoint-nodeport created
+deployment.apps/waypoint created
+statefulset.apps/postgres created
+networkpolicy.networking.k8s.io/postgres-allow-app created
+# exit code: 0

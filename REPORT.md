@@ -156,9 +156,14 @@ deployment.apps/waypoint                2/2
 
 `/healthz` and `/ready` returned HTTP 200 on `localhost:8080`. With no OpenRouter key, the AI endpoint returned HTTP 503 with "no OpenRouter API key configured", and `/healthz` stayed at 200 (`docs/evidence/03-k8s/08_no_api_key.txt`).
 
+### 4.6 Clean-room check
+
+The README path was repeated from a fresh clone of the public repository on a new cluster with image `0.1.1` (`docs/evidence/04-clean-room/`). It surfaced two weaknesses on a heavily loaded laptop. First, the Postgres rollout exceeded the 180 s timeout because the new node had to pull the storage provisioner and the Postgres image (1 min 19 s); the README and Makefile now wait 300 s. Second, the first recovery run failed with 16 of 40 polls refused while the serving pod was replaced, during a load spike: the 5 s preStop drain was shorter than kube-proxy took to remove the endpoint. A rerun passed 40 of 40, and with preStop raised to 10 s and the grace period to 30 s, three consecutive runs passed 40 of 40.
+
 ## 5. Limitations and next steps
 
 - **Single node.** One kind node runs both tiers. Node failure was not tested.
+- **Drain timing.** Zero-downtime pod replacement depends on the preStop drain outlasting kube-proxy's endpoint update; 10 s held in testing, but a heavily overloaded host could still exceed it.
 - **NetworkPolicy not tested.** The policy is applied, but kind's default CNI may not enforce it, and no captured run shows a blocked connection. Next: run on Calico or Cilium and capture a denied connection.
 - **Scan coverage.** Only amd64 is scanned, and only fixable CRITICAL findings block a release. Next: scan the arm64 image too.
 - **In-memory state.** Jobs and chat sessions live in pod memory, so deleting a pod loses its jobs. The recovery run checked `/healthz` and stored data, not a running job. Next: keep job state in Postgres.

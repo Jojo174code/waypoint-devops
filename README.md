@@ -79,11 +79,13 @@ cluster.
    kubectl apply -k k8s/
    ```
 
-5. Wait for Postgres and then for the app.
+5. Wait for Postgres and then for the app. The first start downloads the
+   storage provisioner, Postgres and app images, which took about 3 minutes on
+   a busy laptop in the clean-room test; later starts take under a minute.
 
    ```bash
-   kubectl -n waypoint rollout status statefulset/postgres --timeout=180s
-   kubectl -n waypoint rollout status deployment/waypoint --timeout=180s
+   kubectl -n waypoint rollout status statefulset/postgres --timeout=300s
+   kubectl -n waypoint rollout status deployment/waypoint --timeout=300s
    ```
 
 6. Check the resources. Expect `postgres-0` and two `waypoint-*` pods at
@@ -147,7 +149,7 @@ app works. To enable them:
 
    ```bash
    kubectl apply -k k8s/
-   kubectl -n waypoint rollout status deployment/waypoint --timeout=180s
+   kubectl -n waypoint rollout status deployment/waypoint --timeout=300s
    ```
 
 The key is stored in the `waypoint-ai` Secret. Its name carries a content hash,

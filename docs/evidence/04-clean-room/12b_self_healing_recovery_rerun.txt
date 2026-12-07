@@ -1,0 +1,57 @@
+# captured 2026-12-07 11:34:14 CST · clean clone · cwd: waypoint-devops
+$ make recover
+scripts/verify-recovery.sh
+
+== Cluster state (17:34:14Z)
+NAME                            READY   STATUS    RESTARTS   AGE     IP            NODE                         NOMINATED NODE   READINESS GATES
+pod/postgres-0                  1/1     Running   0          6m57s   10.244.0.8    devops-final-control-plane   <none>           <none>
+pod/waypoint-577c6896f7-z5j7h   1/1     Running   0          62s     10.244.0.9    devops-final-control-plane   <none>           <none>
+pod/waypoint-577c6896f7-zl8sc   1/1     Running   0          27s     10.244.0.10   devops-final-control-plane   <none>           <none>
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-319d1c23-5037-4163-bd7b-a34b9247b719   1Gi        RWO            standard       <unset>                 6m58s   Filesystem
+
+== Create a project (copy of the seeded demo) (17:34:14Z)
+created project 843d6889 (recovery-check-20261207173414)
+
+== Delete one app pod while polling /healthz through the Service (17:34:15Z)
+pod serving this client: waypoint-577c6896f7-z5j7h
+pod "waypoint-577c6896f7-z5j7h" deleted from waypoint namespace
+deleted waypoint-577c6896f7-z5j7h; /healthz during replacement: 40 ok, 0 failed
+deployment "waypoint" successfully rolled out
+NAME                        READY   STATUS    RESTARTS   AGE
+waypoint-577c6896f7-fm4z4   1/1     Running   0          25s
+waypoint-577c6896f7-zl8sc   1/1     Running   0          57s
+
+== Delete the Postgres pod (17:34:44Z)
+pod "postgres-0" deleted from waypoint namespace
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+NAME         READY   STATUS    RESTARTS   AGE
+postgres-0   1/1     Running   0          8s
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-postgres-0   Bound    pvc-319d1c23-5037-4163-bd7b-a34b9247b719   1Gi        RWO            standard       <unset>                 7m42s
+
+== Project still present after both deletions (17:34:58Z)
+GET /api/projects/843d6889: 200
+
+== Postgres scaled to 0: /ready 503, /healthz 200 (from inside an app pod) (17:34:59Z)
+statefulset.apps/postgres scaled
+pod/postgres-0 condition met
+/ready=503 /healthz=200
+
+== Scale Postgres back to 1 (17:35:07Z)
+statefulset.apps/postgres scaled
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+GET /api/projects/843d6889: 200
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/postgres-0                  1/1     Running   0          14s
+pod/waypoint-577c6896f7-fm4z4   1/1     Running   0          62s
+pod/waypoint-577c6896f7-zl8sc   1/1     Running   0          94s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-319d1c23-5037-4163-bd7b-a34b9247b719   1Gi        RWO            standard       <unset>                 8m5s
+
+== PASS (17:35:21Z)
+# exit code: 0

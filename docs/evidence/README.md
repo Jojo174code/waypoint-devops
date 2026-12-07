@@ -56,3 +56,23 @@ The source files are in [docs/pm/](../pm/). Using Waypoint on this project expos
 | No API key | With no OpenRouter key, the AI endpoint returns 503 with a clear message and the app stays healthy | ConfigMap and Secret usage (optional key) | [08_no_api_key_terminal.png](03-k8s/08_no_api_key_terminal.png), [08_no_api_key.txt](03-k8s/08_no_api_key.txt) |
 | Self-healing | One app pod and `postgres-0` are deleted. All 40 `/healthz` polls succeed, the project survives both deletions, and `/ready` returns 503 while Postgres is at 0 replicas | Persistent storage (PVC); failure and recovery | [09_self_healing_recovery_terminal.png](03-k8s/09_self_healing_recovery_terminal.png), [09_self_healing_recovery.txt](03-k8s/09_self_healing_recovery.txt) |
 | App schedule | Browser view of the seeded demo project's schedule page | Reproducibility (app reachable) | [11_app_demo_gantt.png](03-k8s/11_app_demo_gantt.png) |
+
+## 04 Clean-room check (fresh clone, 2026-12-07)
+
+The README quick start was followed verbatim from a new clone of the public repository on a new kind cluster, with the published `0.1.1` image. Two weaknesses showed up on a heavily loaded machine and were fixed in the same pull request: the rollout timeout and the pod drain time.
+
+| Step | What it proves | Rubric line | Files |
+|---|---|---|---|
+| Clone | Fresh `git clone` from GitHub into an empty folder at commit caacc7d (v0.1.1 manifests) | Reproducibility | [01_clone.txt](04-clean-room/01_clone.txt), [01_clone_terminal.png](04-clean-room/01_clone_terminal.png) |
+| Versions | Docker 29.4.3, kind v0.33.0, kubectl v1.37.2 | Reproducibility | [02_versions.txt](04-clean-room/02_versions.txt), [02_versions_terminal.png](04-clean-room/02_versions_terminal.png) |
+| Cluster | `kind create cluster --name devops-final --config kind-config.yaml` | Reproducibility | [03_kind_create.txt](04-clean-room/03_kind_create.txt), [03_kind_create_terminal.png](04-clean-room/03_kind_create_terminal.png) |
+| Secrets | `make secrets` writes both env files with mode 600; `git status` stays clean | Kubernetes (Secrets) | [04_make_secrets.txt](04-clean-room/04_make_secrets.txt), [04_make_secrets_terminal.png](04-clean-room/04_make_secrets_terminal.png) |
+| Apply | `kubectl apply -k k8s/` creates all 10 resources | Kubernetes | [05_apply.txt](04-clean-room/05_apply.txt), [05_apply_terminal.png](04-clean-room/05_apply_terminal.png) |
+| Rollout (first try) | Timed out at the README's former 180 s: the fresh node had to pull the storage provisioner and the Postgres image (1 min 19 s) on a heavily loaded laptop | Reproducibility (finding) | [06_rollout.txt](04-clean-room/06_rollout.txt), [06_rollout_terminal.png](04-clean-room/06_rollout_terminal.png) |
+| Rollout (retry) | Same command with 300 s completes; event log shows the pull times. The README now uses 300 s | Reproducibility | [06b_rollout_retry.txt](04-clean-room/06b_rollout_retry.txt), [06b_rollout_retry_terminal.png](04-clean-room/06b_rollout_retry_terminal.png) |
+| Resources | 2/2 app pods and postgres-0 Running, PVC Bound, image 0.1.1 | Kubernetes | [07_resources.txt](04-clean-room/07_resources.txt), [07_resources_terminal.png](04-clean-room/07_resources_terminal.png) |
+| Endpoints | `/ready` and `/healthz` 200; demo project seeded | Reproducibility | [08_ready.txt](04-clean-room/08_ready.txt), [08_ready_terminal.png](04-clean-room/08_ready_terminal.png) |
+| App | Browser views of the seeded demo on localhost:8080 | Reproducibility | [09_app_overview.png](04-clean-room/09_app_overview.png), [10_app_schedule.png](04-clean-room/10_app_schedule.png) |
+| Recovery (first run) | FAIL: 16 of 40 polls failed while the serving pod was replaced, during a load spike (5-minute load average about 47). The 5 s preStop drain was shorter than kube-proxy's endpoint update under that load | Kubernetes (finding) | [12_self_healing_recovery.txt](04-clean-room/12_self_healing_recovery.txt), [12_self_healing_recovery_terminal.png](04-clean-room/12_self_healing_recovery_terminal.png) |
+| Recovery (rerun) | PASS with 40 of 40 once load fell; data intact; `/ready` 503 while Postgres was down | Kubernetes | [12b_self_healing_recovery_rerun.txt](04-clean-room/12b_self_healing_recovery_rerun.txt), [12b_self_healing_recovery_rerun_terminal.png](04-clean-room/12b_self_healing_recovery_rerun_terminal.png) |
+| Recovery (after drain fix) | PASS with preStop 10 s and a 30 s grace period: 40 of 40 (three consecutive passing runs with the new settings, one captured) | Kubernetes | [13_recovery_after_drain_fix.txt](04-clean-room/13_recovery_after_drain_fix.txt), [13_recovery_after_drain_fix_terminal.png](04-clean-room/13_recovery_after_drain_fix_terminal.png) |
