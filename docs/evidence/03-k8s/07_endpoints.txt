@@ -1,0 +1,18 @@
+# captured 2026-12-06 15:01:49 CST · kubectl context: kind-devops-final
+$ curl -sS -w '  [HTTP %{http_code}]\n' localhost:8080/healthz; curl -sS -w '  [HTTP %{http_code}]\n' localhost:8080/ready; curl -sS localhost:8080/api/projects | python3 -m json.tool | head -12; curl -sS -o /dev/null -w 'GET / -> HTTP %{http_code} (%{content_type})\n' localhost:8080/; curl -sS -X POST -w '  [HTTP %{http_code}]\n' localhost:8080/api/projects/afca6e81/design
+{"status":"ok"}  [HTTP 200]
+{"status":"ok"}  [HTTP 200]
+[
+    {
+        "id": "afca6e81",
+        "name": "Campus Events App (simulated)",
+        "updated_at": "2026-11-19T12:40:15.653766",
+        "start": "2027-01-11",
+        "end": "2027-04-30",
+        "tasks": 65,
+        "status_date": "2027-02-22"
+    }
+]
+GET / -> HTTP 200 (text/html; charset=utf-8)
+{"detail":[{"type":"missing","loc":["body"],"msg":"Field required","input":null}]}  [HTTP 422]
+# exit code: 0

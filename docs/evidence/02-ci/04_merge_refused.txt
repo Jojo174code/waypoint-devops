@@ -1,0 +1,9 @@
+# captured 2026-12-06 14:39:53 CST · kubectl context: kind-devops-final
+$ gh pr view 4 --json title,state,mergeStateStatus --jq '.title, .state, "mergeStateStatus: " + .mergeStateStatus'; gh pr merge 4 --squash
+[evidence] deliberate regression: /healthz renamed to /health (do not merge)
+OPEN
+mergeStateStatus: BLOCKED
+X Pull request Jojo174code/waypoint-devops#4 is not mergeable: the base branch policy prohibits the merge.
+To have the pull request merged after all the requirements have been met, add the `--auto` flag.
+To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+# exit code: 1

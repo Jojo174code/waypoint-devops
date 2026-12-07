@@ -1,0 +1,6 @@
+# captured 2026-12-06 14:59:34 CST · kubectl context: 
+$ docker version --format 'Docker {{.Server.Version}}'; kind version; kubectl version --client | head -1
+Docker 29.4.3
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.37.2
+# exit code: 0

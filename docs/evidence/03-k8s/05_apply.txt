@@ -1,0 +1,18 @@
+# captured 2026-12-06 15:00:16 CST · kubectl context: kind-devops-final
+$ kubectl apply -k k8s/ && kubectl -n waypoint rollout status statefulset/postgres --timeout=240s && kubectl -n waypoint rollout status deployment/waypoint --timeout=240s
+namespace/waypoint created
+configmap/waypoint-config created
+secret/waypoint-ai-4mm2487ccf created
+secret/waypoint-secrets-t8tgc5ghh2 created
+service/postgres created
+service/waypoint created
+service/waypoint-nodeport created
+deployment.apps/waypoint created
+statefulset.apps/postgres created
+networkpolicy.networking.k8s.io/postgres-allow-app created
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Waiting for deployment "waypoint" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "waypoint" rollout to finish: 1 of 2 updated replicas are available...
+deployment "waypoint" successfully rolled out
+# exit code: 0
