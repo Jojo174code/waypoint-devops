@@ -119,15 +119,22 @@ def topo_order(tasks: list[Task], resource_links: bool = True) -> list[Task]:
 
 def cpm(tasks: list[Task], *, floor: float = 0.0,
         pinned: dict[str, tuple[float, float]] | None = None,
+        done: set[str] | None = None,
         dur: dict[str, float] | None = None,
         resource_links: bool = True) -> dict[str, dict[str, float]]:
     """Forward/backward pass. Returns {id: {es, ef, ls, lf, float}} in workdays.
 
     floor:  no unpinned task may start before this index (the status date).
     pinned: tasks whose (es, ef) are already known from actual progress.
+    done:   finished tasks (must also be pinned); their late dates equal their
+            actual dates, so they have zero float and never constrain others.
     dur:    working-day durations (default: duration_days, i.e. 1.0 FTE).
-    Float is lf - ef, so it is also meaningful for pinned tasks."""
+    Pinned (started) successors do not constrain a predecessor's late finish,
+    and a started task's late start is its late finish minus its remaining
+    work from the status date. Float is lf - ef, so it is also meaningful for
+    pinned tasks."""
     pinned = pinned or {}
+    done = done or set()
     dur = dur or {t.id: t.duration_days for t in tasks}
     order = topo_order(tasks, resource_links)
     es: dict[str, float] = {}
@@ -147,8 +154,12 @@ def cpm(tasks: list[Task], *, floor: float = 0.0,
     ls: dict[str, float] = {}
     lf: dict[str, float] = {}
     for t in reversed(order):
-        lf[t.id] = min((ls[s] for s in succ[t.id]), default=finish)
-        ls[t.id] = lf[t.id] - (ef[t.id] - es[t.id])
+        if t.id in done:
+            ls[t.id], lf[t.id] = es[t.id], ef[t.id]
+            continue
+        lf[t.id] = min((ls[s] for s in succ[t.id] if s not in pinned), default=finish)
+        span = ef[t.id] - max(es[t.id], floor) if t.id in pinned else ef[t.id] - es[t.id]
+        ls[t.id] = lf[t.id] - span
     return {t.id: {"es": es[t.id], "ef": ef[t.id], "ls": ls[t.id], "lf": lf[t.id],
                    "float": round(lf[t.id] - ef[t.id], 6)} for t in order}
 
@@ -177,8 +188,9 @@ def compute_times(project: Project, as_of: date | None = None) -> dict[str, dict
     cal = WorkCalendar(project.input.start_date, project.input.holidays)
     floor = float(cal.index_of(as_of)) if as_of else 0.0
     dur = durations(project)
+    done = {t.id for t in project.tasks if t.status == TaskStatus.done}
     return cpm(project.tasks, floor=floor, pinned=progress_pins(project, cal, floor, dur),
-               dur=dur)
+               done=done, dur=dur)
 
 
 def schedule_project(project: Project, as_of: date | None = None) -> ScheduleSummary:
@@ -251,7 +263,7 @@ def schedule_markdown(project: Project) -> str:
         "|----|------|-----------:|----------|-------|--------|------:|------------|",
     ]
     for t in topo_order(project.tasks):
-        crit = "**" if (t.total_float or 0) <= EPS else ""
+        crit = "**" if t.status != TaskStatus.done and (t.total_float or 0) <= EPS else ""
         lines.append(f"| {crit}{t.id}{crit} | {t.name} | {t.duration_days:g} | "
                      f"{t.assignee or '—'} | {t.early_start} | "
                      f"{t.early_finish} | {t.total_float:g} | {', '.join(t.depends_on)} |")

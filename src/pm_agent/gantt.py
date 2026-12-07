@@ -33,8 +33,8 @@ def plotly_figure(project: Project):
     branch = _branches(project)
     fig = go.Figure()
     for t in tasks:
-        crit = (t.total_float or 0) <= EPS
         done = t.status.value == "done"
+        crit = not done and (t.total_float or 0) <= EPS  # finished work cannot slip
         start, end = t.early_start, t.early_finish + timedelta(days=1)
         label = f"{t.id} {t.name}" + (f" · {t.assignee}" if t.assignee else "")
         fig.add_trace(go.Bar(
@@ -100,7 +100,7 @@ def mermaid(project: Project) -> str:
             tags.append("done")
         elif t.status.value == "in_progress":
             tags.append("active")
-        if (t.total_float or 0) <= EPS:
+        if t.status.value != "done" and (t.total_float or 0) <= EPS:
             tags.append("crit")
         tid = "t" + t.id.replace(".", "_")
         end = t.early_finish + timedelta(days=1)  # Mermaid end dates are exclusive
