@@ -66,7 +66,7 @@ The README quick start was followed verbatim from a new clone of the public repo
 
 | Step | What it proves | Rubric line | Files |
 |---|---|---|---|
-| Clone | Fresh `git clone` from GitHub into an empty folder at commit caacc7d (v0.1.1 manifests) | Reproducibility | [01_clone.txt](04-clean-room/01_clone.txt), [01_clone_terminal.png](04-clean-room/01_clone_terminal.png) |
+| Clone | Fresh `git clone` from GitHub into an empty folder at commit caacc7d, now `3df7567` (see Commit IDs below) (v0.1.1 manifests) | Reproducibility | [01_clone.txt](04-clean-room/01_clone.txt), [01_clone_terminal.png](04-clean-room/01_clone_terminal.png) |
 | Versions | Docker 29.4.3, kind v0.33.0, kubectl v1.37.2 | Reproducibility | [02_versions.txt](04-clean-room/02_versions.txt), [02_versions_terminal.png](04-clean-room/02_versions_terminal.png) |
 | Cluster | `kind create cluster --name devops-final --config kind-config.yaml` | Reproducibility | [03_kind_create.txt](04-clean-room/03_kind_create.txt), [03_kind_create_terminal.png](04-clean-room/03_kind_create_terminal.png) |
 | Secrets | `make secrets` writes both env files with mode 600; `git status` stays clean | Kubernetes (Secrets) | [04_make_secrets.txt](04-clean-room/04_make_secrets.txt), [04_make_secrets_terminal.png](04-clean-room/04_make_secrets_terminal.png) |
@@ -79,3 +79,21 @@ The README quick start was followed verbatim from a new clone of the public repo
 | Recovery (first run) | FAIL: 16 of 40 polls failed while the serving pod was replaced, during a load spike (5-minute load average about 47). The 5 s preStop drain was shorter than kube-proxy's endpoint update under that load | Kubernetes (finding) | [12_self_healing_recovery.txt](04-clean-room/12_self_healing_recovery.txt), [12_self_healing_recovery_terminal.png](04-clean-room/12_self_healing_recovery_terminal.png) |
 | Recovery (rerun) | PASS with 40 of 40 once load fell; data intact; `/ready` 503 while Postgres was down | Kubernetes | [12b_self_healing_recovery_rerun.txt](04-clean-room/12b_self_healing_recovery_rerun.txt), [12b_self_healing_recovery_rerun_terminal.png](04-clean-room/12b_self_healing_recovery_rerun_terminal.png) |
 | Recovery (after drain fix) | PASS with preStop 10 s and a 30 s grace period: 40 of 40 (three consecutive passing runs with the new settings, one captured) | Kubernetes | [13_recovery_after_drain_fix.txt](04-clean-room/13_recovery_after_drain_fix.txt), [13_recovery_after_drain_fix_terminal.png](04-clean-room/13_recovery_after_drain_fix_terminal.png) |
+
+## Commit IDs
+
+On 2026-12-07 the repository history was rewritten to remove co-author lines from commit messages; the code in every commit is unchanged. Captured logs, CI run pages and the image tags `sha-…` keep the commit IDs that existed when they were made. This table maps each merged pull request's old ID to its current one. The original Waypoint commits before #1 changed IDs the same way.
+
+| PR | Old ID (in logs and CI runs) | Current ID | Change |
+|---|---|---|---|
+| #13 | `e6dcc0d` | `04882ac` | docs(pm): Waypoint close-out: final progress, risks and status report |
+| #12 | `72fd84c` | `12aecb6` | fix(k8s): longer drain and rollout timeouts for slow hosts; clean-room evidence |
+| #11 | `caacc7d` | `3df7567` | chore(release): deploy 0.1.1 |
+| #10 | `0024aa5` | `cfbd686` | docs: add DevOps README and REPORT with evidence; move class report |
+| #9 | `880d385` | `1052222` | fix(scheduling): stop negative late dates when tasks finish ahead of plan |
+| #8 | `06ada67` | `bc92044` | feat(k8s): add kind config, app Deployment and Postgres StatefulSet |
+| #7 | `854e0f5` | `c19615d` | ci: publish multi-arch image to ghcr.io |
+| #5 | `7595606` | `cb14819` | build: add multi-stage Dockerfile, .dockerignore and Trivy scan job |
+| #3 | `874aa32` | `b43b0da` | feat(api): add health/readiness probes, demo seed and clear missing-key error |
+| #2 | `96711dd` | `8e00f3e` | feat(store): add Postgres backend selected by DATABASE_URL |
+| #1 | `971978d` | `e21a745` | ci: add ruff config and lint/test workflow |
