@@ -1,0 +1,5 @@
+# captured 2026-12-06 15:01:57 CST · kubectl context: kind-devops-final
+$ curl -sS -X POST -H 'Content-Type: application/json' -d '{}' -w '  [HTTP %{http_code}]\n' localhost:8080/api/projects/afca6e81/design; curl -sS -w '  [HTTP %{http_code}]\n' localhost:8080/healthz
+{"detail":"no OpenRouter API key configured (set OPENROUTER_API_KEY in .env or the Kubernetes Secret, then restart)."}  [HTTP 503]
+{"status":"ok"}  [HTTP 200]
+# exit code: 0

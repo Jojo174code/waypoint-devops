@@ -1,308 +1,168 @@
-# PM-Agent: An AI Project-Management Agent for Software Development Projects
+# Waypoint DevOps: Technical Report
 
-Final project report · December 2026
+Waypoint is an AI project-management web app (FastAPI, React, OpenRouter for LLM calls). This report covers how it is packaged, gated in CI, deployed to kind and checked for recovery. Run steps are in [README.md](README.md). Every captured output is indexed in [docs/evidence/README.md](docs/evidence/README.md).
 
-## 1. Problem and goal
+Versions used: Docker 29.4.3, kind v0.33.0, kubectl client v1.37.2, Kubernetes v1.37.0, macOS on arm64.
 
-Project managers on small-to-medium software projects spend much of their week on
-routine work: writing the charter and scope, breaking the work down, building and
-re-building the schedule, chasing progress, keeping a risk register current and
-writing the weekly status update. PM-Agent automates that routine work. From a project
-description, budget, timeline and team it produces a charter, scope statement and work
-breakdown structure. It then schedules the work, assigns people, tracks progress, flags
-risks and writes the weekly status report. A chat assistant lets the team update and
-query the project in plain English ("Ana finished the organizer API yesterday").
+## 1. System architecture
 
-The brief lists seven objectives. Each one maps to one module:
-
-| # | Objective (brief) | Where it lives | LLM or code |
-|---|---|---|---|
-| 1 | Project charter from a description | `planning.py`, `prompts/charter.md` | LLM, schema-checked |
-| 2 | Work breakdown structure | `planning.py`, `prompts/wbs.md` | LLM drafts, code validates |
-| 3 | Schedule and Gantt chart | `scheduling.py`, `gantt.py`, Schedule page | Code (CPM) |
-| 4 | Track progress and milestones | `tracking.py`, Board and Overview pages, agent | Code |
-| 5 | Risks and mitigation plans | `risks.py`, `prompts/risks.md` | Rules + LLM |
-| 6 | Weekly status reports | `reporting.py`, `prompts/status_report.md` | Code facts + LLM narrative |
-| 7 | Resource allocation and workload balancing | `resources.py`, Team page | Code |
-
-## 2. Design principle: the LLM handles language, code handles math and state
-
-LLMs are good at turning a vague description into a structured plan and at writing
-clear prose. They are bad at arithmetic, date maths and remembering state. PM-Agent
-therefore splits the work:
-
-- **The LLM** writes the charter, scope and WBS (with three-point estimates, required
-  skills and dependencies). It also proposes risk mitigations, writes the status-report
-  narrative, drafts the system design of the product being built, and interprets chat
-  messages as tool calls.
-- **Deterministic code** does everything that must be correct and repeatable: critical
-  path scheduling, working-day calendars, resource leveling, progress roll-ups, earned
-  value, rule-based risk detection and the facts in the status report.
-
-### The model drafts, code checks
-
-Every LLM output that enters the system goes through `llm.structured()`. The response
-is first validated against a Pydantic schema. Then a semantic checker written for that
-output runs on it. For the WBS, for example, the checker requires unique ids, every
-parent to exist, no dependency cycles, every work package to have an estimate,
-dependencies only between work packages, and effort that fits the team's capacity.
-Any problems go back to the model as a follow-up message, and it retries (three
-retries for the WBS, two elsewhere). This loop is the main reason planning almost always succeeds (see section 6).
-
-The status report uses the same idea for grounding. Code computes the facts:
-completed, slipped, upcoming, blocked, RAG status, SPI and forecast. The model only
-writes prose around them. A grounding check then rejects any number or date in the
-narrative that does not appear in the fact sheet.
-
-## 3. Architecture
-
-```
-          React web app (9 pages)          Typer CLI          Chat assistant
-                     \                        |                    /
-                      +------- FastAPI -------+----- Agent loop ---+
-                                   |              (tool calling)
-   +-----------+-----------+-------+------+-----------+-----------+-----------+
- planning   scheduling   tracking    resources     risks     reporting    design
- (LLM)      (CPM)        (code)      (code)       (rules+LLM) (code+LLM)  (LLM)
-   +-----------+-----------+-------+------+-----------+-----------+-----------+
-                                   |
-                 SQLite store + weekly snapshots   ·   llm_calls.jsonl (cost/latency log)
+```mermaid
+flowchart LR
+  B[Browser]
+  subgraph kind[kind node container]
+    NP[NodePort Service waypoint-nodeport<br/>port 30080, ClientIP affinity]
+    subgraph ns[namespace waypoint]
+      CS[ClusterIP Service waypoint<br/>port 80]
+      A1[App pod 1<br/>FastAPI and React build, port 8080]
+      A2[App pod 2<br/>FastAPI and React build, port 8080]
+      HS[Headless Service postgres]
+      PG[StatefulSet postgres-0<br/>Postgres 18.6]
+      PVC[(PVC data-postgres-0<br/>1Gi)]
+      CM[ConfigMap waypoint-config]
+      SE[Secret waypoint-secrets]
+      AI[Secret waypoint-ai]
+      NPOL{{NetworkPolicy}}
+    end
+  end
+  B -->|localhost:8080| NP
+  NP --> A1
+  NP --> A2
+  CS --> A1
+  CS --> A2
+  A1 --> HS
+  A2 --> HS
+  HS --> PG
+  PG --> PVC
+  NPOL -.->|allows 5432 from app pods| PG
+  CM -.->|envFrom| A1
+  CM -.->|envFrom| A2
+  SE -.->|PGPASSWORD| A1
+  SE -.->|PGPASSWORD| A2
+  AI -.->|OPENROUTER_API_KEY, optional| A1
 ```
 
-| Concern | Choice |
-|---|---|
-| Language | Python 3.12 (`uv`), about 3,500 lines in `src/pm_agent` |
-| LLM access | OpenRouter (OpenAI-compatible API); default model `anthropic/claude-haiku-5.5`, set with `PM_MODEL` |
-| Schemas | Pydantic v2 |
-| Storage | SQLite with weekly snapshots, used for week-over-week report diffs |
-| Web UI | React + TypeScript + Vite + Tailwind + shadcn/ui, served by FastAPI |
-| Tests | pytest: 65 offline tests with the LLM mocked, plus live tests behind `-m live` |
-| Observability | Every LLM call is logged with model, prompt tag, tokens, cost and latency |
+The browser reaches the app at `localhost:8080`. kind maps that port to NodePort 30080, and the NodePort Service `waypoint-nodeport` sends requests to the two app pods. Each pod serves the JSON API and the built React frontend on port 8080. Both Services use ClientIP affinity, because background jobs and assistant sessions live in each pod's memory.
 
-All prompts live in `prompts/` as files. Every prompt change is recorded in
-`PROMPTS.md` with the reason for it.
+The app reaches Postgres through the headless Service `postgres`, which resolves to the StatefulSet pod `postgres-0`. Its data is on the claim `data-postgres-0` (1 Gi). A NetworkPolicy admits TCP 5432 only from pods labelled `app=waypoint`.
 
-## 4. Modules
+Non-secret settings come from the ConfigMap through `envFrom`. The database password (`PGPASSWORD`) and the optional OpenRouter key come from Secrets. Kustomize appends a content hash to each generated Secret name, so a changed Secret rolls only the pods that use it.
 
-### 4.1 Charter and scope (objective 1)
-Input: name, description, budget, start date, deadline, and team members with their
-skills and weekly hours. Output: a charter (purpose, objectives, success criteria,
-stakeholders, milestones, budget summary, assumptions, constraints) and a scope
-statement (in and out of scope, deliverables, acceptance criteria).
+Liveness (`/healthz`) makes no database call. Readiness (`/ready`) pings the database. A database outage therefore marks app pods not ready instead of restarting them.
 
-### 4.2 Work breakdown structure (objective 2)
-A WBS three levels deep. Each work package has optimistic, likely and pessimistic
-estimates in days, a required skill, and dependencies. The PERT expected duration
-(O + 4M + P) / 6 feeds the scheduler. The WBS is returned as a flat list with
-`parent_id` rather than a nested tree, because some providers reject recursive JSON
-schemas. Estimates are three flat fields, because Gemini returned empty nested estimate
-objects (section 6.4).
+## 2. CI/CD pipeline
 
-### 4.3 Schedule and Gantt (objective 3)
-The schedule uses its own CPM implementation: forward and backward passes, total
-float and the critical path. It runs over working days (weekends skipped) and treats
-resource assignments as extra precedence links, so one person never works two tasks at
-once. Once the work has started, completed and in-progress tasks pin the schedule to
-the status date. A baseline is saved when the plan is created, so slippage can be
-measured. The Gantt chart highlights the critical path, milestones and the baseline.
+```mermaid
+flowchart LR
+  PR[Pull request] --> T[test: ruff, pytest, Postgres 18]
+  PR --> S[scan: build amd64, smoke test, Trivy gate]
+  PU[Push to main or v* tag] --> T
+  PU --> S
+  T --> M{Merge allowed?}
+  S --> M
+  M -->|a check failed| X[Refused by branch protection]
+  T --> P[publish, push events only]
+  S --> P
+  P --> R[ghcr.io image: sha-SHORT, plus 0.1.0 and 0.1 on a v0.1.0 tag]
+  R --> K[kind pulls 0.1.0]
+```
 
-### 4.4 Progress tracking (objective 4)
-Tasks carry status, percent complete, actual start and finish dates, and notes.
-Updates come from the Board page, the CLI or the chat assistant. Progress rolls up
-through the WBS weighted by effort. Earned value (PV, EV, SPI) is computed against the
-baseline, and each milestone is marked on track, late, missed, done or done late
-against its forecast. Overview shows
-the forecast finish against both the baseline and the deadline.
+`test` and `scan` run on every pull request and on every push to `main` or a `v*` tag. `publish` needs both and runs only on pushes. Branch protection on `main` requires both checks, applies to administrators and blocks force pushes.
 
-### 4.5 Risks (objective 5)
-Risks come from two sources:
-1. **Nine deterministic rules**, which are re-checked every time: deadline overrun,
-   over-allocated people, required skills nobody has, single points of failure on a
-   critical-path skill, near-critical fragility, low SPI, critical tasks slipping,
-   blocked work, and late or missed milestones.
-2. **LLM-identified risks** from the project description (technical, vendor, scope),
-   plus mitigation plans for the rule-based risks. Owners must be team members or
-   named roles.
+`publish` builds linux/amd64 and linux/arm64 and pushes to `ghcr.io/jojo174code/waypoint-devops`. Each push to `main` adds `sha-<short SHA>`. The `v0.1.0` tag adds `0.1.0` and `0.1`. The package is public, and an unauthenticated `docker pull` of a `sha-` tag succeeds (`docs/evidence/02-ci/08_ghcr_anonymous_pull.txt`).
 
-Each risk has a probability x impact score (1–25) and appears in a heat map. Rule
-risks close themselves when their condition clears.
+## 3. Engineering trade-offs
 
-### 4.6 Weekly status reports (objective 6)
-Code diffs this week's snapshot against last week's. It collects completed and slipped
-tasks, upcoming work, blocked items, milestone changes, SPI, forecast, RAG status and
-the top risks. The LLM writes the executive summary, highlights, concerns and next
-steps from those facts only. The grounding check described in section 2 rejects
-invented numbers or dates and sends them back to the model.
+**Base images.** The runtime uses `python:3.12.16-slim-trixie`, pinned by tag and digest. Debian slim uses glibc, so `psycopg[binary]` installs from prebuilt wheels with no compiler. Alpine is smaller but uses musl, which needs compatibility checks for Python wheels. Distroless has no shell, and the CI checks run shell commands in the image. Node 22 is used only in the first build stage, and the scan job confirms that the runtime has no node, npm or uv. The published image is 398 MB. CI rejects any unpinned `FROM` and any `latest` tag.
 
-### 4.7 Resources and workload balancing (objective 7)
-Tasks are placed one at a time in priority order: among the tasks whose predecessors
-are done, the one with the earliest CPM late start goes first, which puts critical
-tasks first. Each task goes to a best-skill-match team member, choosing whoever can
-finish it earliest given what is already in their calendar. Nobody is ever booked on
-two tasks at once. Manual assignments are locked and survive re-leveling. The
-Team page shows weekly utilization per person and any skill gaps.
+**Multi-stage build.** The Python stage runs `uv sync --locked --no-dev`. The runtime copies only the virtual environment, `src/`, `prompts/`, the seed file and `web/dist`. The container runs as UID 10001 with a read-only root filesystem and writable emptyDir volumes at `/tmp` and `/var/lib/waypoint`.
 
-### 4.8 Chat assistant (agent)
-The assistant is a tool-calling loop over OpenRouter with ten tools: `get_overview`,
-`find_tasks`, `update_task`, `get_workload`, `assign_task`, `level_resources`,
-`get_risks`, `assess_risks`, `generate_status_report` and `get_plan`. Arguments are
-validated before they run. Relative dates ("yesterday") resolve against the project's
-status date. The UI lists every write the agent made, and the agent refuses actions it
-has no tool for, such as deleting a task.
+**Multi-arch.** One tag serves Apple Silicon and x86 hosts. The scan job builds only amd64, so the arm64 image has no scan of its own.
 
-### 4.9 System design (extra)
-From the description, scope and WBS, the LLM drafts the architecture of the product
-the team is building: clients, services, workers, data stores and third-party
-services, with labelled connections. Each component links back to the WBS items that
-build it. Code checks the draft: 4–16 components, unique ids, at least one client,
-every connection between known components, no orphan components, and real WBS ids.
-The web page draws it as a layered flowchart, with each component's progress rolled
-up from its tasks. The CLI exports it as Mermaid.
+**Postgres on a PVC, not SQLite.** SQLite is the local default. In Kubernetes, each replica would hold its own database file and show different projects, and sharing one file between pods is not something SQLite is built for. One Postgres StatefulSet on a 1 Gi ReadWriteOnce claim gives both pods one source of truth and keeps data across pod deletion. The trade-off is one database replica with no replication or backups. Schema setup runs under `pg_advisory_xact_lock`, and the seed uses `ON CONFLICT DO NOTHING`. A two-thread test covers concurrent setup and seeding.
 
-## 5. User interface
+**Secrets.** Real values never enter git. `k8s/secrets.env` and `k8s/ai.env` are gitignored, and the committed templates hold placeholders. `make secrets` writes a random password, and kustomize `secretGenerator` turns the files into Secrets. The ConfigMap's database URL has no password, and `PGPASSWORD` avoids URL-encoding special characters. Kubernetes stores Secret values base64-encoded, and this cluster does not enable encryption at rest. Sealed Secrets or External Secrets would need a controller and key management that a single local cluster does not have. The OpenRouter key has its own Secret, so setting it does not restart Postgres.
 
-`uv run pm-agent ui` starts the web app. Its pages:
+**Vulnerability gate.** Trivy runs with `--exit-code 1 --severity CRITICAL --ignore-unfixed`. HIGH findings are common in Debian base images and would stall releases, and a finding with no upstream fix cannot be cleared by rebuilding. The full-severity report is uploaded as the `trivy-report` artifact on every run, so the ungated findings stay visible.
 
-- **Overview**: RAG status, percent complete, SPI, forecast vs deadline, milestones and attention items.
-- **Schedule**: interactive Gantt chart with the critical path and baseline.
-- **Board**: tasks by status, with inline progress updates.
-- **Team**: utilization per person and skill gaps.
-- **Risks**: heat map and register.
-- **Reports**: generated weekly status reports.
-- **Plan**: charter, scope and WBS.
-- **Assistant**: the chat agent.
-- **System design**: the architecture diagram.
+**Probes.** Liveness only checks that the process answers. If it checked the database, a Postgres outage would restart every app pod for no benefit. Postgres uses `pg_isready` for both probes. Its liveness probe allows 15 s of startup and six failures, so a slow first initialisation is not killed.
 
-The CLI covers the same workflow (`new`, `schedule`, `level`, `update`, `progress`,
-`risks`, `report`, `design`, `chat`), and every output can be exported as Markdown.
-`examples/` holds a complete worked example (Campus Events App) with six weeks of
-simulated progress.
+**Sizing for a 4 GB host.** Requests total 300m CPU and 576Mi memory (100m and 160Mi per app pod, 100m and 256Mi for Postgres). Limits are 384Mi per app pod and 512Mi for Postgres. `maxUnavailable: 0` means an old pod stops only after its replacement is ready.
 
-## 6. Evaluation
+**Session affinity.** ClientIP affinity keeps a client's requests on the pod that holds its job. It does not survive pod deletion (section 5).
 
-All numbers come from `evals/run_eval.py`, and `evals/summarize.py` turns them into
-tables and figures. Raw per-run records, every LLM call and the generated plans are in
-`evals/results/2026-11-19/`.
+## 4. Failure and recovery verification
 
-### 6.1 Method
+### 4.1 Pipeline blocked by a failing test
 
-| Suite | What runs | How it is scored |
-|---|---|---|
-| Planning | 10 sample projects (e-commerce, mobile fitness, data pipeline, ML classifier, internal tool, SaaS API, game backend, IoT dashboard, CRM migration, tight-deadline app), each planned from scratch | Automatic checks: plan produced, validity on first try, work packages, effort vs capacity, leveled finish vs deadline. Plus a blind LLM judge (1–5) on specificity, completeness, realism, measurability and consistency |
-| Status reports | One fixed fact sheet, 3 repeats | Grounding check (invented numbers or dates), word count, blind LLM judge (1–5) on accuracy, clarity, actionability and concision |
-| Agent | 12 scripted chat scenarios on the simulated project, 3 repeats each | Pass or fail on the project state after the turn: the right task changed and the right fields set; for questions and refused requests, the project left unchanged |
+PR #4 renamed `/healthz` to `/health`. The `test` job failed in [run 47698937651](https://github.com/Jojo174code/waypoint-devops/actions/runs/47698937651), with this log:
 
-The judge (`openai/gpt-6.1-sol`) is from a different model family than any model being
-tested, and it never sees which model wrote the output. The agent scenarios include
-traps: a task that is already done, an ambiguous task name, a relative date
-("yesterday"), two updates in one message, and a request the agent has no tool for
-(deleting a task).
+```
+FAILED tests/test_ops.py::test_healthz_ok_even_when_store_is_broken - assert 404 == 200
+FAILED tests/test_ops.py::test_missing_key_returns_503_and_app_stays_healthy - AssertionError: assert 404 == 200
+================= 2 failed, 106 passed, 1 deselected in 2.94s ==================
+```
 
-**Models.** The main comparison is between the two low-cost models the system is meant
-to run on: `anthropic/claude-haiku-5.5` (the default) and `google/gemini-3.8-flash`.
-Opus 5.5 and Sonnet 5.5 were also run as an upper reference, but their runs stopped
-part-way when the evaluation budget ran out. Their numbers below come from the runs that
-finished, and they were not re-run because the cheap models were the point of the
-comparison. Total evaluation spend was $12.09, of which the judge cost $1.17.
+GitHub marked the PR `mergeStateStatus: BLOCKED` and refused the merge ("the base branch policy prohibits the merge", `docs/evidence/02-ci/04_merge_refused.txt`). The PR was closed unmerged.
 
-### 6.2 Planning
+<img src="docs/evidence/02-ci/03_blocked_failing_test_job.png" alt="test job failed in run 47698937651" width="520">
 
-| Model | Plan produced | Valid first try | Judge overall | Specificity | Completeness | Realism | Measurability | Consistency | Work packages | Fits deadline | Cost / plan | Median time |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Haiku 5.5 | 10/10 | 80% | **2.9** | 5.0 | 3.4 | 2.1 | 4.0 | 2.8 | 50.5 | 20% | $0.011 | 71 s |
-| Gemini 3.8 Flash | 10/10 | 90% | **2.9** | 4.3 | 3.1 | 2.0 | 4.0 | 2.7 | 29.1 | 30% | $0.050 | 69 s |
-| *Opus 5.5 (ref.)\** | 10/10 | 90% | 3.2 | 5.0 | 4.0 | 2.5 | 4.1 | 3.0 | 57.3 | 20% | $0.384 | 179 s |
-| *Sonnet 5.5 (ref.)\** | 10/10 | 60% | 3.3 | 5.0 | 4.0 | 2.4 | 4.1 | 3.1 | 61.5 | 10% | $0.279 | 932 s |
+### 4.2 Pipeline blocked by a CRITICAL vulnerability
 
-\* Run on the earlier WBS schema (section 6.4), so not strictly comparable.
+PR #6 used the older base `python:3.12.0-slim`. The `test` job passed. The `scan` job failed at the Trivy gate in [run 47699596496](https://github.com/Jojo174code/waypoint-devops/actions/runs/47699596496):
 
-![Plan quality by criterion](evals/results/2026-11-19/figures/plan_quality.svg)
+```
+Total: 13 (CRITICAL: 13)
+│ libexpat1 │ CVE-2024-45491 │ CRITICAL │ fixed │ 2.5.0-1 │ 2.5.0-1+deb12u1 │ ...
+##[error]Process completed with exit code 1.
+```
 
-![Plan quality vs cost and time](evals/results/2026-11-19/figures/quality_vs_cost.svg)
+The merge was refused with `scan fail` and `test pass` (`docs/evidence/02-ci/07_trivy_merge_refused.txt`), and the PR was closed unmerged. PR #5 merged with `python:3.12.16-slim-trixie`, and `main` passes the same checks ([run 47700020915](https://github.com/Jojo174code/waypoint-devops/actions/runs/47700020915)).
 
-- **Every run produced a valid plan.** The check-and-retry loop turned every first draft
-  that failed validation into a valid plan, at an average of 2.1–2.3 LLM calls per plan.
-  Nothing invalid was ever saved.
-- **The small models are close to the large ones.** Haiku scores 2.9 overall against
-  3.2–3.3 for Opus and Sonnet, at about 1/35 of Opus's cost per plan. The largest gap is
-  completeness (3.4 vs 4.0). Specificity and measurability are already near the top of
-  the scale.
-- **Realism is the weak point for every model** (2.0–2.5). Plans are well structured,
-  but their estimates are optimistic, and only 10–30% of them finish by the deadline
-  once leveled for real team capacity. The average leveled overrun is about 18–19
-  working days for both cheap models. The scheduler surfaces this immediately, through
-  the deadline-overrun risk, but the planner does not yet fix it (section 7).
-- **Gemini writes coarser plans**, with 29 work packages against 50 for Haiku. That
-  gives a lower load ratio (0.67 vs 0.79) and slightly more plans that fit the
-  deadline, at about 4.5x Haiku's cost.
+<img src="docs/evidence/02-ci/06_blocked_trivy_job.png" alt="scan job failed at the Trivy gate" width="520">
 
-### 6.3 Status reports and agent
+### 4.3 Self-healing with data intact
 
-| Model | Grounded first try | Judge overall | Accuracy | Actionability | Concision | Words | Cost / report |
-|---|---|---|---|---|---|---|---|
-| Haiku 5.5 | 3/3 | 3.0 | 3.0 | 4.0 | 2.0 | 700 | $0.001 |
-| Gemini 3.8 Flash | 3/3 | 3.3 | 3.7 | 4.0 | 3.0 | 396 | $0.012 |
-| *Opus 5.5 (ref.)* | 3/3 | 3.7 | 3.7 | 4.7 | 2.7 | 684 | $0.058 |
+`scripts/verify-recovery.sh` ran against the cluster (`docs/evidence/03-k8s/09_self_healing_recovery.txt`). Key lines:
 
-| Model | Scenarios passed | Tool calls / turn | Cost / turn | Median time |
-|---|---|---|---|---|
-| Haiku 5.5 | 36/36 (100%) | 2.5 | $0.001 | 5.3 s |
-| Gemini 3.8 Flash | 36/36 (100%) | 2.7 | $0.007 | 9.8 s |
-| *Opus 5.5 (ref.)* | 13/13 completed | 3.2 | $0.055 | 11.7 s |
-| *Sonnet 5.5 (ref.)* | 3/3 completed | 2.3 | $0.021 | 7.4 s |
+```
+created project 6290bcd1 (recovery-check-20261206210158)
+pod "waypoint-5cdf448784-wjr8m" deleted from waypoint namespace
+deleted waypoint-5cdf448784-wjr8m; /healthz during replacement: 40 ok, 0 failed
+pod "postgres-0" deleted from waypoint namespace
+GET /api/projects/6290bcd1: 200
+/ready=503 /healthz=200
+GET /api/projects/6290bcd1: 200
+== PASS (21:02:39Z)
+```
 
-![Agent scenarios](evals/results/2026-11-19/figures/agent_scenarios.svg)
+The script copied the seeded project, then deleted the app pod serving its polling client. All 40 `/healthz` requests through the Service were answered. Postgres was then deleted and recreated on the same claim (`pvc-20eb486a…`), and the copy was still returned. The final listing shows the replacement app pod at `0/1`. Its readiness probe had not passed yet after Postgres restarted, and the script does not wait for it.
 
-Every report passed the grounding check on the first try, so no model invented a number
-or date. Haiku's reports are accurate but long, and the judge marks them down for
-concision. The agent passed every scenario on both cheap models, including all the trap
-scenarios. Because the tools do the state changes and validate their arguments, the
-model only has to pick the right tool and task, and even the smallest model does that
-reliably.
+<img src="docs/evidence/03-k8s/09_self_healing_recovery_terminal.png" alt="verify-recovery.sh output with PASS" width="520">
 
-### 6.4 Bugs the evaluation found
+### 4.4 Readiness during a database outage
 
-The evaluation found two real defects, and both are fixed:
+The script then scaled Postgres to zero replicas. From inside an app pod, `/ready` returned 503 and `/healthz` returned 200. The check runs inside the pod because the Service has no ready endpoints while the database is down.
 
-1. **Gemini produced no valid plans at first (0/10).** On the first schema, a nested
-   optional `estimate` object, Gemini returned empty estimates for every work package.
-   Flattening the estimates into three number fields did not fix it. The actual cause
-   was that Pydantic leaves fields with default values out of the JSON schema's
-   `required` list, and Gemini's structured-output mode never emits fields that are not
-   required. Feeding the error back did not help, because the model was following the
-   schema. The fix (`llm.response_schema`) marks every property as required in the
-   schema sent to the provider, while the defaults still apply on validation. After the
-   fix Gemini went to 10/10, with 90% valid on the first try. This is why Opus and
-   Sonnet, run before the fix, are marked as reference only.
-2. **Re-runs were billed for earlier attempts.** Run ids were reused when a failed run
-   was retried, so cost and attempt counts added up across attempts. Run ids now
-   include a per-invocation session stamp, and the affected records were recomputed
-   from the call log using only each run's latest attempt.
+### 4.5 Clone to cluster
 
-### 6.5 Choice of default model
+After `kubectl apply -k k8s/` and the rollouts, the captured state (abridged) was:
 
-Haiku 5.5 is the default. Its plans score within 0.3–0.4 of Opus and Sonnet, it passes
-every agent scenario, and a full plan costs about a cent. That is roughly 35 times
-cheaper than Opus and 25 times cheaper than Sonnet. The model can be changed with
-`PM_MODEL` or `--model` on any command.
+```
+pod/postgres-0                          1/1   Running
+pod/waypoint-5cdf448784-f52rz           1/1   Running
+persistentvolumeclaim/data-postgres-0   Bound
+deployment.apps/waypoint                2/2
+```
 
-## 7. Limitations and future work
+`/healthz` and `/ready` returned HTTP 200 on `localhost:8080`. With no OpenRouter key, the AI endpoint returned HTTP 503 with "no OpenRouter API key configured", and `/healthz` stayed at 200 (`docs/evidence/03-k8s/08_no_api_key.txt`).
 
-- **Plan realism is the weakest dimension** (judge 2.0–2.5 for every model). Plans
-  are well formed but optimistic, and only 10–30% fit the deadline once leveled. A next step is to feed the CPM result back to the model
-  ("this plan finishes 3 weeks late; cut or re-sequence") as a second check loop.
-- **The leveler is greedy, not optimal.** It never overloads anyone, but it can
-  lengthen the schedule more than an optimizer would.
-- **Single user, local storage.** There are no accounts, permissions or concurrent
-  editing, and no integration with Jira or GitHub issues.
-- **Evaluation scale.** Ten projects and twelve agent scenarios are enough to compare
-  models but not to make strong statistical claims. Judge scores come from a single
-  LLM judge, not human PMs.
+## 5. Limitations and next steps
 
-## 8. Conclusion
-
-PM-Agent meets all seven objectives in the brief. The key design decision was to let
-the model write language and let code own maths and state, with every model output
-checked before it is saved. That makes the system reliable even on a small, cheap
-model: Haiku produces valid plans and grounded reports and passes the agent
-scenarios for about a cent per plan.
+- **Single node.** One kind node runs both tiers. Node failure was not tested.
+- **NetworkPolicy not tested.** The policy is applied, but kind's default CNI may not enforce it, and no captured run shows a blocked connection. Next: run on Calico or Cilium and capture a denied connection.
+- **Scan coverage.** Only amd64 is scanned, and only fixable CRITICAL findings block a release. Next: scan the arm64 image too.
+- **In-memory state.** Jobs and chat sessions live in pod memory, so deleting a pod loses its jobs. The recovery run checked `/healthz` and stored data, not a running job. Next: keep job state in Postgres.
+- **Single database.** Postgres has one replica and no backups. While `postgres-0` is down, `/ready` returns 503. Next: scheduled `pg_dump` backups.
+- **Recovery script.** `verify-recovery.sh` exits without waiting for the replacement app pod to become Ready.
+- **Password and data.** `POSTGRES_PASSWORD` is fixed at first initialisation. The data lives in the kind node container, so `make down` removes it.
+- **No TLS.** The app is served over plain HTTP on `127.0.0.1:8080` only.

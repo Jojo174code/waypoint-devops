@@ -1,0 +1,11 @@
+# captured 2026-12-06 14:53:11 CST · kubectl context: kind-devops-final
+$ grep -c ghcr.io ~/.docker/config.json 2>/dev/null || echo 'no ghcr.io credentials in docker config'; TAG=sha-$(git rev-parse --short=7 HEAD); docker manifest inspect ghcr.io/jojo174code/waypoint-devops:$TAG | grep -E '"architecture"'; docker pull -q ghcr.io/jojo174code/waypoint-devops:$TAG && docker image ls ghcr.io/jojo174code/waypoint-devops --format '{{.Repository}}:{{.Tag}}  {{.Size}}'
+0
+no ghcr.io credentials in docker config
+            "architecture": "amd64",
+            "architecture": "arm64",
+            "architecture": "unknown",
+            "architecture": "unknown",
+ghcr.io/jojo174code/waypoint-devops:sha-854e0f5
+ghcr.io/jojo174code/waypoint-devops:sha-854e0f5  398MB
+# exit code: 0

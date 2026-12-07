@@ -1,0 +1,10 @@
+{
+  "name": "Waypoint DevOps Deployment",
+  "description": "DevOps final project: take Waypoint, an existing AI project-management web app (Python FastAPI backend, React + Vite frontend, LLM calls through OpenRouter, 66 passing pytest tests), and make it production-ready. Work: add a PostgreSQL storage backend selected by DATABASE_URL (SQLite kept for local use); add /healthz liveness and /ready readiness endpoints that check the database; seed a demo project on first start so the app is usable without an API key, and make AI features fail with a clear message when no key is set; write a multi-stage Dockerfile (Node builds the frontend, slim Python runtime) that runs as a non-root user with pinned base image tags and a .dockerignore; build a GitHub Actions pipeline on every pull request and merge to main that runs ruff lint and pytest, scans the image with Trivy and fails on critical vulnerabilities, then tags the image with the Git SHA and semantic version and publishes it to ghcr.io; write Kubernetes manifests in /k8s applied with kubectl apply -k on a local kind cluster: a 2-replica Deployment, ClusterIP and NodePort Services, ConfigMap, Secrets for the database password and OpenRouter key with nothing committed in plaintext, liveness and readiness probes, resource requests and limits sized for a 4 GB Docker host, and a PostgreSQL StatefulSet on a PersistentVolumeClaim. Deliverables: public GitHub repository with a README that takes a grader from clone to running cluster, and a 2-3 page technical report with architecture and pipeline diagrams, engineering trade-offs, and evidence that a failing test or scan blocks the pipeline and that a deleted pod self-heals with data intact. Every step is documented with screenshots.",
+  "budget": 0,
+  "start_date": "2026-12-07",
+  "end_date": "2026-12-12",
+  "team": [
+    {"name": "Josiah", "role": "DevOps engineer (solo)", "skills": ["python", "fastapi", "postgresql", "docker", "kubernetes", "github-actions", "react", "technical-writing"], "hours_per_week": 40}
+  ]
+}
